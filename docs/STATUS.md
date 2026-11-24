@@ -37,3 +37,11 @@ The first start creates and seeds `.data/accountable.sqlite3`. Later starts pres
 - A startup check ran `npm run dev` with a fresh database and verified that Vite served the frontend and proxied seeded data for all five sections.
 - A Playwright visual review aligned the live dashboard and pipeline with the Stage View mockup. The pipeline uses a header-level Add deal action, compact totals and cards, and aligned column actions. The dashboard uses linked stage tiles, current-month chart highlights, and chronological activity columns. Captures at 1600, 1280, and 390 pixels confirmed that narrow layouts scroll within the board and keep the Lost column reachable by keyboard.
 - A manual Chrome walkthrough covered all five sections at desktop and 1280-pixel widths. It verified record search, chart values, visible keyboard focus, horizontal board scrolling, a keyboard pipeline move, and a note and completed follow-up that persisted after restart. Added field names to the table search and status controls after Chrome flagged them. The recheck showed zero page errors or issues.
+
+## Ideas for later
+
+- Add a new organization directly from the Add Contact and Add Deal forms.
+- Require at least one email address or phone number for each contact.
+- Add a new main contact for the selected organization directly from the Add Deal form.
+- Let users start dragging a pipeline card from anywhere on the card.
+- Keep the pipeline card’s original size and shape while dragging it.
