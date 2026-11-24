@@ -1,4 +1,8 @@
-MVP implementation has not started. The [MVP specification](spec.md) defines the requirements, screen and data design, local operation, and acceptance checks.
+MVP implementation has not started. The [MVP specification](spec.md) defines the requirements and design, and the [implementation plan](plan.md) sets out the files, phases, risks, and tests.
+
+The plan now includes the detailed build and verification checks from the spec review, including the launcher fallback, follow-up state, pipeline rules, sales calculations, and accessibility.
+
+The file layout in the plan now distinguishes packaging and startup from the application and names the sales rules shared across screens.
 
 The spec now calls for a packaged launcher that sets up and starts the app in one command without developer tools. The New, Qualified, and Proposal stages default to 5%, 15%, and 35% close probability.
 
