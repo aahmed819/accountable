@@ -7,8 +7,7 @@
     "dev": "node scripts/dev.mjs",
     "build": "npm run build --workspace frontend",
     "seed": "uv run -m backend.seed",
-    "test": "node scripts/test.mjs",
-    "package": "npm run build && uv run packaging/build.py"
+    "test": "node scripts/test.mjs"
   },
   "devDependencies": { "@playwright/test": "^1.56.0", "@types/node": "^24.0.0" }
 }

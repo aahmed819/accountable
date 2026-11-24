@@ -36,14 +36,53 @@ test('restores saved order and totals when a board move fails', async () => {
   const qualified = screen.getByRole('region', { name: 'Qualified column' })
   const initial = screen.getByRole('region', { name: 'New column' })
   expect(within(qualified).getByRole('link', { name: 'Sales site' })).toBeVisible()
+  const addDeal = screen.getByRole('button', { name: 'Add deal' })
+  expect(addDeal).toBeDisabled()
   const header = screen.getByRole('region', { name: 'Pipeline totals' })
   expect(within(header).getByText('USD 20.00')).toBeVisible()
   rejectMove(Response.json({ message: 'The destination changed.' }, { status: 422 }))
   expect(await screen.findByRole('alert')).toHaveTextContent('The destination changed.')
+  expect(addDeal).toBeEnabled()
   expect(within(qualified).queryByRole('link', { name: 'Sales site' })).toBeNull()
   expect(within(initial).getAllByRole('link').map(link => link.textContent)).toEqual(['Sales site', 'Onboarding'])
   expect(within(header).getByText('USD 10.00')).toBeVisible()
   expect(within(header).getByText('USD 200.00')).toBeVisible()
+})
+
+test('prevents adding a deal until a pending move saves', async () => {
+  let finishMove!: (response: Response) => void
+  const moveResponse = new Promise<Response>(resolve => { finishMove = resolve })
+  const savedBoard: Board = {
+    ...board,
+    expected_revenue_cents: 2000,
+    columns: [
+      { stage: 'New', deals: [second], open_count: 1, open_value_cents: 10000, expected_revenue_cents: 500 },
+      { stage: 'Qualified', deals: [{ ...first, stage: 'Qualified', probability: 15 }],
+        open_count: 1, open_value_cents: 10000, expected_revenue_cents: 1500 },
+    ],
+  }
+  const request = vi.fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(board))
+    .mockReturnValueOnce(moveResponse)
+    .mockResolvedValueOnce(Response.json([{ id: 1, name: 'Demo Co' }]))
+    .mockResolvedValueOnce(Response.json([]))
+  vi.stubGlobal('fetch', request)
+
+  render(<MemoryRouter><Pipeline /></MemoryRouter>)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Move Sales site' }))
+  await user.selectOptions(screen.getByLabelText('Destination stage'), 'Qualified')
+  await user.click(screen.getByRole('button', { name: 'Move deal' }))
+
+  const addDeal = screen.getByRole('button', { name: 'Add deal' })
+  expect(addDeal).toBeDisabled()
+  await user.click(addDeal)
+  expect(screen.queryByRole('dialog', { name: 'Add deal' })).not.toBeInTheDocument()
+
+  await act(async () => finishMove(Response.json(savedBoard)))
+  expect(addDeal).toBeEnabled()
+  await user.click(addDeal)
+  expect(await within(screen.getByRole('dialog', { name: 'Add deal' })).findByLabelText('Name')).toBeVisible()
 })
 
 test.each(['a snapshot', 'an error'])('keeps the saved board when an older refresh returns %s', async staleResult => {

@@ -113,7 +113,7 @@ export function Pipeline() {
 
   if (!board) return <><PageHeader title="Pipeline" /><Loading error={resource.error} /></>
   return <>
-    <PageHeader title="Pipeline"><button type="button" className="button primary" onClick={() => setAdding('New')}>
+    <PageHeader title="Pipeline"><button type="button" className="button primary" disabled={Boolean(pending)} onClick={() => setAdding('New')}>
       <Icon name="add" />Add deal
     </button></PageHeader>
     <section className="panel board-summary" aria-label="Pipeline totals">

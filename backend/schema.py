@@ -18,6 +18,7 @@ STAGES = tuple(STAGE_PROBABILITIES)
 CLOSED_STAGES = ("Won", "Lost")
 CONTACT_STATUSES = ("Lead", "Qualified", "Customer")
 ACTIVITY_TYPES = ("note", "call", "email")
+MAX_RECORD_ID = 2**63 - 1
 
 metadata = MetaData()
 

@@ -6,24 +6,22 @@ The [intent](intent.md) defines the outcome, the [specification](spec.md) define
 
 | Path | Planned work |
 | --- | --- |
-| `package.json`, `package-lock.json`, `pyproject.toml`, `uv.lock`, `.gitignore` | Set up the npm workspace, lock frontend and backend dependencies, wire `npm run dev`, `npm test`, and `npm run seed`, and ignore generated bundles and local SQLite data. |
+| `package.json`, `package-lock.json`, `pyproject.toml`, `uv.lock`, `.gitignore` | Set up the npm workspace, lock frontend and backend dependencies, wire `npm run dev`, `npm test`, and `npm run seed`, and ignore build output and local SQLite data. |
 | `scripts/` | Coordinate starting and stopping the local developer services and running the three test suites. |
-| `packaging/` | Build and assemble the standalone package for each platform from the existing backend and built frontend. |
-| `backend/main.py`, `backend/api/` | Wire one FastAPI app and organize endpoints by feature. Keep simple record reads and writes in their feature routes. Serve the built frontend from this same app when packaged. |
-| `backend/db.py`, `backend/schema.py`, `backend/seed.py` | Open the configured database and define its schema. Use the same sample initialization and reset logic from development and the launcher. |
+| `backend/main.py`, `backend/api/` | Wire one FastAPI app and organize endpoints by feature. Keep simple record reads and writes in their feature routes. |
+| `backend/db.py`, `backend/schema.py`, `backend/seed.py` | Open the configured database, define its schema, seed it on first startup, and support a confirmed sample reset. |
 | `backend/deals.py`, `backend/activities.py`, `backend/reporting.py` | Keep shared business rules in named functions, including deal moves, follow-up completion, and the calculations shared by the dashboard and board. Keep multi-record changes together in a transaction. |
-| `backend/launcher.py` | Select the packaged database and asset locations, start the same backend on loopback, print its URL, open the browser when ready, and call the shared reset after confirmation. |
 | `frontend/package.json`, `frontend/index.html`, `frontend/vite.config.ts`, `frontend/tsconfig*.json` | Set up React, TypeScript, Vite, the development API proxy, and Vitest. |
 | `frontend/src/`, `frontend/public/fonts/` | Keep components close to the screen that uses them. Share controls when a second screen needs the same behavior, such as the record table controls and deal form. Build the branded sidebar, detail routes and timelines, board, and Stage View dashboard. Include local font assets and licenses. |
 | `backend/tests/`, `frontend/src/` test files | Add pytest and Vitest coverage alongside the implementation. |
 | `playwright.config.ts`, `e2e/` | Configure Playwright Test to start the app with installed Google Chrome and isolated test databases. Cover the workflows below. |
-| `docs/STATUS.md` | Record implementation progress and document developer setup, packaged launch, supported platforms, reset, and tests. |
+| `docs/STATUS.md` | Record implementation progress and document developer setup, local startup, reset, and tests. |
 
-Keep the browser's JSON API the same in development and in the packaged app. Choose the database location at startup so development, tests, and the installed app each write to the intended database. That keeps local startup and storage setup separate from sales behavior. Centralized deployment will define its own database migration, sign-in, and team permissions when that work is in scope.
+Choose the database location at startup so local development and tests write to separate databases. Centralized deployment will define its own database migration, sign-in, and team permissions when that work is in scope.
 
 ## Order of work
 
-1. **Set up development, tests, and an early packaging check.** Start Vite and FastAPI on loopback from the repo root. Wire the test runners to fail on any suite failure and give tests a dedicated temporary SQLite path. On macOS, Linux, and Windows, use disposable user profiles to check that a minimal bundle can serve local assets, create a database in the user's application data directory, and open the browser. Settle the packaging recipe early.
+1. **Set up development and tests.** Start Vite and FastAPI on loopback from the repo root. Wire the test runners to fail on any suite failure and give tests a dedicated temporary SQLite path.
 2. **Build persistence and record APIs.**
    - Use SQLAlchemy Core for the SQLite tables and queries. Enforce foreign keys, organization and main-contact relationships, field validation, and the specified deletion effects. Trim names and descriptions before validation. Store event timestamps in UTC and use the local calendar for deadlines and reporting.
    - Implement list, detail, create, update, and delete for organizations, contacts, and deals. Return structured field and relationship errors and a clear missing-record response for stale URLs. Create the shared stage-change operation for deal edits, including appending the deal to the destination on a stage change.
@@ -40,13 +38,12 @@ Keep the browser's JSON API the same in development and in the packaged app. Cho
 6. **Build the dashboard.**
    - Include a Pipeline link alongside the open pipeline and expected revenue totals in the header. Place overdue follow-ups and late open deals side by side directly below. Order them by earliest due date and earliest expected close date, respectively. Sort upcoming follow-ups by nearest due date and label items due today. Link rows and the ten newest activities to their records. Provide task completion and an explicit empty message for each empty list.
    - Calculate expected revenue by rounding each open deal's weighted value to cents with halves rounded up, then summing so the column totals add up to the board total. Build the line chart and bar chart from deals currently Won, grouped by actual close month for the current month and previous five months. Show zero for empty months and remove a deal's contribution when it reopens. Use the chosen design's centered, proportional funnel with the value of deals that entered each stage. Make exact chart values available via labels, keyboard-accessible tooltips, or text summaries. Refresh affected lists, charts, and totals after successful writes.
-7. **Finish distribution and verify the MVP.** Bundle the frontend, fonts, Python runtime, and backend. Serve the packaged frontend and API on loopback. Print the local URL so the dashboard can be opened manually if the browser fails to launch. Verify launch, restart, and reset on all three platforms. Document the developer and user commands, run the automated suites and browser walkthrough, and carry out the workday trial.
+7. **Verify the MVP.** Document developer setup, the browser URL, and the reset command. Verify startup, restart, and reset. Run the automated suites and browser walkthrough, and carry out the workday trial.
 
 ## Risks
 
 | Risk | How to address it |
 | --- | --- |
-| The packaged app depends on developer tools, internet access, or the Vite server, or the browser fails to open. | Test a small bundle early on each target OS. Test the final bundle with networking disabled on machines with a supported browser and no developer tools. Check loopback binding, a direct record URL, local assets, and opening the printed URL manually. |
 | A move leaves the stage, order, probability, and history out of sync. | Save them in one transaction. Validate that the destination's next card belongs to that stage. Test a rejected move and verify the frontend restores its previous order and totals. |
 | A deletion or reset removes more data than the user expects. | Have the server enforce relationship rules. Explain linked deletion effects and changes to historical figures before confirmation. Confirm reset before writing and test cancellation, rollback, and startup with an intentionally empty database. |
 | Dashboard and board totals differ, especially around date boundaries or when a deal re-enters a stage. | Use backend rules for the local calendar, integer cents, and rounding. Verify known totals, month boundaries, and repeated and skipped stage entries. Let the funnel widen when actual stage values increase. |
@@ -70,6 +67,6 @@ Keep the browser's JSON API the same in development and in the packaged app. Cho
 
 ### Manual acceptance
 
-- On macOS, Linux, and Windows, have a non-technical user follow the single documented command from the unpacked package with networking disabled and developer tools absent. Verify loopback binding, local assets, the seeded dashboard, and a change surviving restart. Simulate a failed browser launch and open the printed URL manually. Verify that the documented reset restores the samples after confirmation.
+- Follow the documented developer setup and open the dashboard at the local URL. Verify sample data on every screen, a change surviving restart, and the reset restoring the samples after confirmation.
 - Exercise all five sections and their actions in a real browser. Inspect the brand, links, and board scrolling at laptop and desktop widths. Verify visible keyboard focus, status text alongside color, and readable chart values without a mouse. Check the browser console for errors.
 - Have a salesperson who usually uses Excel keep a representative set of active sales records current for a normal workday. At day's end, have them start on the dashboard and use Accountable alone to identify the organizations, contacts, open deals and stages, latest activity for a selected customer, and next follow-ups. Compare their answers with the starting records and the day's actual sales activity.

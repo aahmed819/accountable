@@ -10,8 +10,16 @@ def database(tmp_path):
 
 
 @pytest.fixture
-def client(database):
-    with TestClient(create_app(database)) as client:
+def make_client():
+    def open_client(database):
+        return TestClient(create_app(database), base_url="http://127.0.0.1")
+
+    return open_client
+
+
+@pytest.fixture
+def client(database, make_client):
+    with make_client(database) as client:
         yield client
 
 

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { type ApiError, asApiError, save } from '../api'
+import { ApiError, asApiError, save } from '../api'
 import { localInput } from '../format'
 import { Field, FormActions, FormError, Modal } from '../ui'
 import { activityTypes, activityNames, type Activity, type ActivityOwner } from './types'
@@ -18,9 +18,17 @@ export function ActivityForm({ owner, id, activity, onClose, onSaved }: {
     const data = new FormData(event.currentTarget)
     const localValue = String(data.get('occurred_at'))
     const localTime = new Date(localValue)
+    const validTime = Number.isFinite(localTime.getTime())
+    const localMinute = validTime ? localInput(localTime) : ''
+    if (!validTime || (localValue !== localMinute && !localValue.startsWith(`${localMinute}:`))) {
+      setError(new ApiError(422, 'Check the highlighted fields.', {
+        occurred_at: validTime ? 'This time was skipped when the clocks changed. Choose another time.' : 'Enter a date and time.',
+      }))
+      return
+    }
     const values = {
       type: data.get('type'), description: data.get('description'),
-      occurred_at: localValue === occurredAt ? defaultTime : Number.isNaN(localTime.getTime()) ? '' : localTime.toISOString(),
+      occurred_at: localValue === occurredAt ? defaultTime : localTime.toISOString(),
       follow_up_date: data.get('follow_up_date') || null,
     }
     setBusy(true)

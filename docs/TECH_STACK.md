@@ -15,8 +15,6 @@ Developer commands are npm scripts in a `package.json` at the repo root, with `f
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
 
-The end-user build bundles the Vite frontend, FastAPI backend, and Python runtime. Its platform-specific launcher handles first-time setup and starts the app offline with one documented command. See the [MVP specification](spec.md#local-setup-and-sample-data).
-
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 
 Testing will cover:

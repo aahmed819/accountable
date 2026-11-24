@@ -1,16 +1,16 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
 
 from backend.api import activities, contacts, dashboard, deals, organizations, pipeline
 from backend.db import database_path, initialize, open_database
 from backend.records import RecordError
 
 
-def create_app(db_path=None, frontend=None):
+def create_app(db_path=None):
     @asynccontextmanager
     async def lifespan(app):
         engine = open_database(db_path or database_path())
@@ -22,6 +22,7 @@ def create_app(db_path=None, frontend=None):
             engine.dispose()
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"], www_redirect=False)
 
     @app.exception_handler(RecordError)
     async def record_error(_request: Request, error: RecordError):
@@ -48,17 +49,6 @@ def create_app(db_path=None, frontend=None):
 
     for feature in (organizations, contacts, deals, activities, pipeline, dashboard):
         app.include_router(feature.router, prefix="/api")
-
-    if frontend:
-        for directory in ("assets", "fonts"):
-            if (frontend / directory).is_dir():
-                app.mount(f"/{directory}", StaticFiles(directory=frontend / directory))
-
-        @app.get("/{path:path}", include_in_schema=False)
-        def page(path: str):
-            if path.split("/")[0] not in {"", "organizations", "contacts", "deals", "pipeline"}:
-                raise HTTPException(status_code=404, detail="Page not found")
-            return FileResponse(frontend / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
 

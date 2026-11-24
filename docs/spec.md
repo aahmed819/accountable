@@ -3,7 +3,6 @@
 ## Concerns
 
 - **Sample records and real records share one dashboard.** If a USD 15,000 sample deal and a USD 5,000 real deal are both open, the dashboard shows a USD 20,000 open pipeline. Sample follow-ups would appear alongside real ones too. Remove the sample records before entering real records for the workday trial so it measures the salesperson's actual work.
-- **One-command setup requires a packaged build for each platform.** Build and verify a launcher for macOS, Linux, and Windows. Once the user has the package, first launch and everyday use must work offline on a computer with a supported browser and no developer tools installed.
 - **The funnel depends on recorded history.** A deal added directly in Proposal counts toward Proposal. It counts toward earlier stages only if it actually enters them. Stage totals can therefore increase between steps, and the display must make that interpretation clear.
 - **Deleting a deal changes past sales figures.** The dashboard derives its history from saved records. Deleting a won deal removes its value from its close month, so the confirmation must explain that effect.
 
@@ -85,7 +84,7 @@ Contact and deal timelines show activities logged directly on the record. A cont
 
 - In development, run the React and TypeScript frontend in `frontend/` through Vite and the Python 3.12 FastAPI backend in `backend/` through `uv`. Bind both to loopback and have the frontend call the local JSON API through Vite's development proxy. Use established libraries for tables, charts, and sortable drag and drop. See [technical stack](TECH_STACK.md).
 - Use SQLAlchemy Core for SQLite schema and queries. Enable foreign keys, enforce uniqueness of record IDs and valid enums and ranges, and check the deal and main contact relationship on writes. Use transactions for writes that span records, including board moves, linked deletions, and stage changes with history. Store position within each stage and update affected positions in the same transaction as the move.
-- Keep the persistent SQLite file in the current user's application data directory for the packaged app and at a stable project-relative location outside source control for development. Seed the data on initial database creation and retain it on startup thereafter, including if all business records have been removed. Use a separate test database.
+- Keep the persistent SQLite file at a stable project-relative location outside source control. Seed the data on initial database creation and retain it on startup thereafter, including if all business records have been removed. Use a separate test database.
 - The backend owns persistence, validation, and dashboard and pipeline calculations. The record tables can search, sort, and filter the local dataset in the browser. Return structured field and relationship errors the UI can display, plus a clear missing-record response for stale links.
 
 | API area | Contract |
@@ -98,10 +97,8 @@ Contact and deal timelines show activities logged directly on the record. A cont
 
 ### Local setup and sample data
 
-- **User launch.** Provide a standalone package for each supported platform. From the unpacked folder, the user runs one documented command, `./accountable` on macOS and Linux or `.\accountable.exe` in Windows PowerShell. The same command handles first launch and everyday startup. It creates and seeds the local database if needed, starts the local server, and opens the dashboard in the default browser once the server is ready. It prints the local URL for cases where the browser needs to be opened manually.
-- **Build.** Run Vite at build time to produce the static frontend. Package those files, fonts, the FastAPI backend, and its Python runtime and dependencies together. In the packaged build, FastAPI serves both the frontend and the API on loopback. The user's machine needs a supported browser, with no separate installation of Node, Python, or `uv`. See [Vite's production build guide](https://vite.dev/guide/build) and [PyInstaller's bundling documentation](https://pyinstaller.org/en/stable/operating-mode.html) for a packaging option.
-- **Developer launch.** `npm run dev` starts both development services from the repo root after the developer installs the project tools and dependencies. Document user launch and developer setup in `docs/STATUS.md` when implementation lands.
-- **Reset.** The packaged launcher's `--reset-sample-data` option and the developer's `npm run seed` command replace their respective local databases with sample data. Explain what will be replaced, request confirmation, and perform the reset atomically. Seed dates relative to the day the dataset is created or reset.
+- **Local launch.** `npm run dev` starts both services from the repo root after the developer installs the project tools and dependencies. Document setup and the local browser URL in `docs/STATUS.md`.
+- **Reset.** `npm run seed` replaces the local database with sample data. Explain what will be replaced, request confirmation, and perform the reset atomically. Seed dates relative to the day the dataset is created or reset.
 - Seed fictional organizations from several industries, contacts in all statuses, and deals in every stage. Include wins and losses over several months, open deals expected to close in future months, late deals, recent notes, calls and emails, stage history, and both upcoming and overdue follow-ups. Give linked records enough context for someone to try the full dashboard workflow immediately.
 
 ## Brand and accessibility
@@ -113,7 +110,7 @@ Contact and deal timelines show activities logged directly on the record. A cont
 
 ## Acceptance and verification
 
-1. **Start and reset.** On macOS, Linux, and Windows, launch the unpacked app offline on a machine that has a supported browser and lacks developer tools. A non-technical user runs one documented command and lands on the dashboard with sample data on every screen. The same command preserves changes on the next launch. The reset command restores the samples after confirmation.
+1. **Start and reset.** Follow the documented developer setup and run `npm run dev`. Open the dashboard at the local URL and verify that every screen has sample data. Verify that restarting preserves changes and `npm run seed` restores the samples after confirmation.
 2. **Manage records.** Add, search, sort, edit, and delete organizations, contacts, and deals. Filter contacts by status and follow links between records. Verify confirmation, blocked organization deletion, the stated effects of contact and deal deletion, and persistence after refresh and restart.
 3. **Work the pipeline.** Add a deal to a selected stage, override its probability, reorder it within a stage, and drop it between cards in another stage. Verify exact placement after refresh, reset probability on stage change, one new timeline entry, updated board and column figures, and late labels on both cards and table rows.
 4. **Use the dashboard and timelines.** Identify overdue follow-ups and late deals at a glance. Open the related records and verify newest-first history. Log, edit, and delete activities, complete a follow-up, and move a deal to Won. Check that the dashboard updates and that monthly wins, revenue, pipeline totals, and funnel values agree with known records. Check the three visuals and brand on a laptop or desktop screen.

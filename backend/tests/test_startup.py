@@ -1,33 +1,23 @@
-from threading import Event
-from types import SimpleNamespace
-
-from fastapi.testclient import TestClient
-
-from backend.launcher import open_when_ready
-from backend.main import create_app
+import pytest
 
 
-def test_startup_creates_database_and_serves_api_and_build(tmp_path):
+def test_startup_creates_database_and_serves_api(tmp_path, make_client):
     database = tmp_path / "local" / "app.sqlite3"
-    frontend = tmp_path / "dist"
-    assets = frontend / "assets"
-    assets.mkdir(parents=True)
-    (frontend / "index.html").write_text("<h1>Accountable</h1>")
-    (assets / "app.js").write_text("console.log('Accountable')")
 
-    with TestClient(create_app(database, frontend)) as client:
+    with make_client(database) as client:
         assert client.get("/api/health").json() == {"status": "ok"}
-        assert client.get("/").text == "<h1>Accountable</h1>"
-        assert client.get("/deals/42").text == "<h1>Accountable</h1>"
-        assert client.get("/assets/app.js").status_code == 200
         assert client.get("/api/missing").status_code == 404
     assert database.is_file()
 
 
-def test_launcher_opens_browser_when_ready_and_prints_fallback(monkeypatch, capsys):
-    opened = []
-    url = "http://127.0.0.1:8765"
-    monkeypatch.setattr("backend.launcher.webbrowser.open", lambda address: opened.append(address) or False)
-    open_when_ready(SimpleNamespace(started=True), url, Event())
-    assert opened == [url]
-    assert f"Open {url} in your browser." in capsys.readouterr().out
+@pytest.mark.parametrize("host", ["127.0.0.1:8000", "localhost:5173"])
+def test_api_accepts_local_hosts(client, host):
+    response = client.get("/api/health", headers={"host": host})
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize("host", ["example.invalid", "localhost.example.invalid"])
+def test_api_rejects_untrusted_hosts(client, host):
+    headers = {"host": host}
+    assert client.get("/api/organizations", headers=headers).status_code == 400
+    assert client.post("/api/organizations", headers=headers, json={"name": "Sample organization"}).status_code == 400

@@ -1,17 +1,15 @@
 from datetime import date
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from backend.db import open_database, write_transaction
-from backend.main import create_app
 from backend.schema import ACTIVITY_TYPES, CONTACT_STATUSES, STAGES, activities, deals, metadata, organizations, stage_events
 from backend.seed import confirm_reset, reset_samples
 
 
-def test_first_start_seed_coverage_and_restart(database):
-    with TestClient(create_app(database)) as client:
+def test_first_start_seed_coverage_and_restart(database, make_client):
+    with make_client(database) as client:
         organization_list = client.get("/api/organizations").json()
         assert len({row["industry"] for row in organization_list}) > 2
         assert {row["status"] for row in client.get("/api/contacts").json()} == set(CONTACT_STATUSES)
@@ -27,32 +25,32 @@ def test_first_start_seed_coverage_and_restart(database):
             assert min(due) < date.today() < max(due)
             assert any(connection.scalars(select(stage_events.c.id).where(stage_events.c.from_stage.is_not(None))))
         client.post("/api/organizations", json={"name": "Saved across restarts"})
-    with TestClient(create_app(database)) as client:
+    with make_client(database) as client:
         assert len(client.get("/api/organizations").json()) == len(organization_list) + 1
         assert client.get("/api/deals").json() == records
 
 
-def test_an_intentionally_empty_database_stays_empty(database):
-    with TestClient(create_app(database)) as client:
+def test_an_intentionally_empty_database_stays_empty(database, make_client):
+    with make_client(database) as client:
         with write_transaction(client.app.state.engine) as connection:
             for table in reversed(metadata.sorted_tables):
                 if table.name != "app_state":
                     connection.execute(table.delete())
-    with TestClient(create_app(database)) as client:
+    with make_client(database) as client:
         assert client.get("/api/organizations").json() == []
         assert client.get("/api/deals").json() == []
 
 
-def test_reset_requires_confirmation_and_restores_samples(database, monkeypatch):
-    with TestClient(create_app(database)) as client:
+def test_reset_requires_confirmation_and_restores_samples(database, make_client, monkeypatch):
+    with make_client(database) as client:
         extra = client.post("/api/organizations", json={"name": "Discarded after confirmation"}).json()
     monkeypatch.setattr("builtins.input", lambda _: "no")
     assert not confirm_reset(database)
-    with TestClient(create_app(database)) as client:
+    with make_client(database) as client:
         assert client.get(f"/api/organizations/{extra['id']}").status_code == 200
     monkeypatch.setattr("builtins.input", lambda _: "RESET")
     assert confirm_reset(database)
-    with TestClient(create_app(database)) as client:
+    with make_client(database) as client:
         assert client.get(f"/api/organizations/{extra['id']}").status_code == 404
         assert "Northline Studio" in [row["name"] for row in client.get("/api/organizations").json()]
 

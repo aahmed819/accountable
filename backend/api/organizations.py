@@ -35,9 +35,8 @@ def create_organization(draft: OrganizationInput, connection=Depends(write, scop
 
 @router.put("/{record_id}")
 def update_organization(record_id: int, draft: OrganizationInput, connection=Depends(write, scope="function")):
-    result = connection.execute(organizations.update().where(organizations.c.id == record_id).values(**draft.model_dump()))
-    if not result.rowcount:
-        get_record(connection, organizations, record_id, "Organization")
+    get_record(connection, organizations, record_id, "Organization")
+    connection.execute(organizations.update().where(organizations.c.id == record_id).values(**draft.model_dump()))
     return get_record(connection, organizations, record_id, "Organization")
 
 

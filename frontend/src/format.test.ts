@@ -1,4 +1,4 @@
-import { dateLabel, formatCalendarDate, timeLabel } from './format'
+import { dateLabel, formatCalendarDate, localInput, timeLabel } from './format'
 
 afterEach(() => { vi.unstubAllEnvs() })
 
@@ -23,4 +23,9 @@ test('preserves the first day of the year west of UTC', () => {
   expect(dateLabel('2026-01-01', true)).toBe('1 January 2026')
   expect(formatCalendarDate('2026-01-01', { month: 'long', year: 'numeric' })).toBe('January 2026')
   expect(timeLabel('2026-01-01T00:30:00Z')).toBe('31 Dec 2025, 16:30')
+})
+
+test('formats local input in a historical time zone with a seconds offset', () => {
+  vi.stubEnv('TZ', 'Asia/Tokyo')
+  expect(localInput(new Date('1887-12-31T01:30'))).toBe('1887-12-31T01:30')
 })

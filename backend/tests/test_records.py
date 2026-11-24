@@ -21,12 +21,23 @@ def test_organization_crud_trimming_and_stale_url(client):
     assert missing.json() == {"code": "not_found", "message": "Organization no longer exists.", "fields": {}}
 
 
+@pytest.mark.parametrize("record_id", [0, 2**63 - 1, 2**63])
+def test_unavailable_record_ids_return_not_found(client, record_id):
+    path = f"/api/organizations/{record_id}"
+    for response in [client.get(path), client.put(path, json={"name": "Update"}), client.delete(path)]:
+        assert response.status_code == 404
+        assert response.json()["code"] == "not_found"
+
+
 def test_contact_status_and_relationship_error(client, organization):
     draft = {"name": " Taylor ", "status": "Unknown", "organization_id": organization["id"]}
     assert client.post("/api/contacts", json=draft).json()["fields"]["status"]
     draft.update(status="Customer", organization_id=9999)
     result = client.post("/api/contacts", json=draft)
     assert result.status_code == 422 and result.json()["code"] == "relationship"
+    assert result.json()["fields"]["organization_id"]
+    result = client.post("/api/contacts", json={**draft, "organization_id": 2**63})
+    assert result.status_code == 422 and result.json()["code"] == "validation"
     assert result.json()["fields"]["organization_id"]
     draft["organization_id"] = organization["id"]
     assert client.post("/api/contacts", json=draft).json()["name"] == "Taylor"
@@ -36,6 +47,7 @@ def test_contact_status_and_relationship_error(client, organization):
     ("value", "1.001"), ("value", "-0.01"), ("value", "NaN"),
     ("probability", -1), ("probability", 101), ("probability", 25.5), ("probability", True),
     ("stage", "Closed"), ("name", "\t  "), ("expected_close_date", "bad date"),
+    ("organization_id", 2**63), ("main_contact_id", 2**63),
 ])
 def test_deal_field_validation(client, deal_draft, field, value):
     response = client.post("/api/deals", json={**deal_draft, field: value})
