@@ -9,11 +9,13 @@ Prefer popular, well-supported libraries to custom code, such as for the data ta
 
 For now it runs locally. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
 
-Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
+Developer commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 
-- `npm run dev` starts the backend and the frontend together
+- `npm run dev` starts the backend and the frontend together after developer setup
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
+
+The end-user build bundles the Vite frontend, FastAPI backend, and Python runtime. Its platform-specific launcher handles first-time setup and starts the app offline with one documented command. See the [MVP specification](spec.md#local-setup-and-sample-data).
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 

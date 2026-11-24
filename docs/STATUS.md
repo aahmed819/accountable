@@ -1,4 +1,6 @@
-The project has not yet started.
+MVP implementation has not started. The [MVP specification](spec.md) defines the requirements, screen and data design, local operation, and acceptance checks.
+
+The spec now calls for a packaged launcher that sets up and starts the app in one command without developer tools. The New, Qualified, and Proposal stages default to 5%, 15%, and 35% close probability.
 
 The [MVP intent](intent.md) now identifies the first user, defines the dashboard's at-a-glance workflow, and describes the sales workflow to verify in a browser. Centralized team access is planned for a later release.
 
