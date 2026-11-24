@@ -80,3 +80,7 @@ tmp/
 
 # Learning docs
 *.pdf
+.data/
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm

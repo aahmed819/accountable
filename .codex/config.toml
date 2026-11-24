@@ -1,14 +1,30 @@
+# Select the project's permission profile
 default_permissions = "accountable"
 
+# Enable the network proxy so domain restrictions are enforced
+[features]
+network_proxy = true
+
+[permissions.accountable.network]
+enabled = true
+allow_local_binding = true
+
+[permissions.accountable.network.domains]
+"127.0.0.1" = "allow"
+"registry.npmjs.org" = "allow"
+"pypi.org" = "allow"
+"files.pythonhosted.org" = "allow"
+
+# Inherit Codex's built-in workspace permissions
 [permissions.accountable]
 extends = ":workspace"
 
+# Configure filesystem permissions
 [permissions.accountable.filesystem]
 glob_scan_max_depth = 3
 
+# Prevent access to sensitive environment files
 [permissions.accountable.filesystem.":workspace_roots"]
 "**/*.env" = "deny"
-
-[mcp_servers.playwright]
-command = "npx"
-args = ["@playwright/mcp@latest"]
+"**/*.env.local" = "deny"
+"**/*.env.production" = "deny"

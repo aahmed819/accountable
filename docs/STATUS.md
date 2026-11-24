@@ -1,17 +1,39 @@
-MVP implementation has not started. The [MVP specification](spec.md) defines the requirements and design, and the [implementation plan](plan.md) sets out the files, phases, risks, and tests.
+# Accountable MVP status
 
-The plan now includes the detailed build and verification checks from the spec review, including the launcher fallback, follow-up state, pipeline rules, sales calculations, and accessibility.
+The local CRM implements the five sections in the [MVP specification](spec.md) and the [Stage View design](mockups/chosen-design.html). Organizations, contacts, deals, activities, and follow-ups persist in SQLite. The pipeline supports drag and drop and keyboard moves, and the dashboard shows upcoming work, open pipeline totals, monthly wins, and the sales funnel.
 
-The file layout in the plan now distinguishes packaging and startup from the application and names the sales rules shared across screens.
+## Developer setup
 
-The spec now calls for a packaged launcher that sets up and starts the app in one command without developer tools. The New, Qualified, and Proposal stages default to 5%, 15%, and 35% close probability.
+Install Node.js 24 or newer, uv, and Google Chrome. Run these commands from the repo root.
 
-The [chosen design](mockups/chosen-design.html) is Stage View. Its sales funnel uses centered bars scaled to the value of deals that entered each stage. Playwright screenshots show the [dashboard](mockups/chosen-design-dashboard.png) and [pipeline](mockups/chosen-design-pipeline.png). The [Briefing](mockups/briefing.html) and [Ledger](mockups/ledger.html) concepts are also available.
+```sh
+uv sync --locked
+npm ci
+npm run dev
+```
 
-The [MVP intent](intent.md) now identifies the first user, defines the dashboard's at-a-glance workflow, and describes the sales workflow to verify in a browser. Centralized team access is planned for a later release.
+Open `http://127.0.0.1:5173`. Vite forwards API requests to FastAPI at `127.0.0.1:8000`. Stop both services with Ctrl+C in the terminal. uv uses Python 3.12 and stores this project's dependencies in `.venv`.
 
-The MVP uses manual entry for records carried over from Excel, highlights overdue follow-ups and late open deals on the dashboard, and blocks deletion of organizations with linked contacts or deals.
+The first start creates and seeds `.data/accountable.sqlite3`. Later starts preserve the saved records, including an intentionally empty database. To replace all development records with samples, run `npm run seed` and type `RESET` when prompted.
 
-The MVP success criteria include a workday trial to check whether a salesperson can give an accurate sales update using Accountable alone.
+## Standalone package
 
-The [brand skill](../.agents/skills/brand/SKILL.md) now contains Accountable's brand guidelines for all UI work.
+Run `npm run package` on the operating system and processor architecture you want to distribute for. The build creates an archive in `dist/` with the launcher, Python runtime, backend, frontend and fonts. The [native package workflow](../.github/workflows/package.yml) builds and checks packages for macOS, Linux, and Windows.
+
+Unpack the matching archive and open a terminal in the unpacked `accountable` folder. Keep the contents of that folder together. The computer needs a supported browser. The launcher opens the browser once the app is ready and prints `http://127.0.0.1:8765` for manual access. Use Ctrl+C to stop the app.
+
+| System | Start | Sample reset |
+| --- | --- | --- |
+| macOS or Linux | `./accountable` | `./accountable --reset-sample-data` |
+| Windows PowerShell | `.\accountable.exe` | `.\accountable.exe --reset-sample-data` |
+
+The packaged app stores `accountable.sqlite3` under the current user's application data directory. The default locations are `~/Library/Application Support/Accountable` on macOS, `$XDG_DATA_HOME/Accountable` or `~/.local/share/Accountable` on Linux, and `%LOCALAPPDATA%\Accountable` on Windows. The reset command reports the target file and replaces its records and history only after you type `RESET`.
+
+## Tests and acceptance
+
+- Run `npm test` from the repo root. It runs Vitest, pytest through uv, and Playwright Test in installed Google Chrome. Playwright starts its own services and gives each test a temporary database. Python tests also use temporary databases.
+- Run `uv run packaging/smoke.py` after building a native package. It starts the frozen executable with disposable application data and checks assets, a direct record URL, saved changes after restart, and both reset responses.
+- The implementation passed 15 Vitest tests and 38 pytest tests. The production frontend built successfully. Playwright started its loopback server, but its Chrome process aborted during macOS application registration before any of the three workflows ran.
+- A manual Chrome walkthrough covered all five sections at desktop and 1280-pixel widths. It verified record search, chart values, visible keyboard focus, horizontal board scrolling, a keyboard pipeline move, and a note and completed follow-up that persisted after restart. Added field names to the table search and status controls after Chrome flagged them. The recheck showed zero page errors or issues. Pointer drag and drop still needs verification.
+- The macOS arm64 smoke test passed with disposable application data. It verified startup, assets, direct record URLs, persistence across restart, and reset. From the repo root, run `./dist/accountable/accountable` to use the local build.
+- Linux and Windows builds and offline launch and reset with a non-technical user on all three platforms remain pending. The workday trial requires a salesperson and representative active records. Remove the samples through the app before entering trial records so the dashboard reflects the day's work.

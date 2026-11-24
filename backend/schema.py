@@ -1,0 +1,118 @@
+from datetime import UTC
+
+from sqlalchemy import (
+    Boolean, CheckConstraint, Column, Date, DateTime, Enum, ForeignKey, Integer,
+    MetaData, String, Table, UniqueConstraint,
+)
+from sqlalchemy.types import TypeDecorator
+
+STAGE_PROBABILITIES = {
+    "New": 5,
+    "Qualified": 15,
+    "Proposal": 35,
+    "Negotiation": 75,
+    "Won": 100,
+    "Lost": 0,
+}
+STAGES = tuple(STAGE_PROBABILITIES)
+CLOSED_STAGES = ("Won", "Lost")
+CONTACT_STATUSES = ("Lead", "Qualified", "Customer")
+ACTIVITY_TYPES = ("note", "call", "email")
+
+metadata = MetaData()
+
+
+class UTCDateTime(TypeDecorator):
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is not None:
+            return value.astimezone(UTC).replace(tzinfo=None)
+        return None
+
+    def process_result_value(self, value, dialect):
+        if value is not None:
+            return value.replace(tzinfo=UTC)
+        return None
+
+
+def stage_enum(name):
+    return Enum(*STAGES, name=name, create_constraint=True)
+
+
+organizations = Table(
+    "organizations", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("website", String),
+    Column("industry", String),
+    Column("notes", String),
+    CheckConstraint("length(trim(name)) > 0"),
+    sqlite_autoincrement=True,
+)
+
+contacts = Table(
+    "contacts", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("organization_id", ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True),
+    Column("status", Enum(*CONTACT_STATUSES, name="contact_status", create_constraint=True), nullable=False),
+    Column("email", String),
+    Column("phone", String),
+    Column("job_title", String),
+    CheckConstraint("length(trim(name)) > 0"),
+    sqlite_autoincrement=True,
+)
+
+deals = Table(
+    "deals", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("organization_id", ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True),
+    Column("main_contact_id", ForeignKey("contacts.id", ondelete="SET NULL"), index=True),
+    Column("stage", stage_enum("deal_stage"), nullable=False),
+    Column("value_cents", Integer, nullable=False),
+    Column("probability", Integer, nullable=False),
+    Column("expected_close_date", Date, nullable=False),
+    Column("actual_close_date", Date),
+    Column("position", Integer, nullable=False),
+    UniqueConstraint("stage", "position"),
+    CheckConstraint("length(trim(name)) > 0"),
+    CheckConstraint("value_cents >= 0"),
+    CheckConstraint("probability BETWEEN 0 AND 100"),
+    CheckConstraint("(stage IN ('Won', 'Lost')) = (actual_close_date IS NOT NULL)"),
+    sqlite_autoincrement=True,
+)
+
+activities = Table(
+    "activities", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("type", Enum(*ACTIVITY_TYPES, name="activity_type", create_constraint=True), nullable=False),
+    Column("description", String, nullable=False),
+    Column("occurred_at", UTCDateTime(), nullable=False),
+    Column("contact_id", ForeignKey("contacts.id", ondelete="CASCADE"), index=True),
+    Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), index=True),
+    Column("follow_up_date", Date),
+    Column("completed_at", UTCDateTime()),
+    CheckConstraint("length(trim(description)) > 0"),
+    CheckConstraint("(contact_id IS NULL) <> (deal_id IS NULL)"),
+    CheckConstraint("follow_up_date IS NOT NULL OR completed_at IS NULL"),
+    sqlite_autoincrement=True,
+)
+
+stage_events = Table(
+    "stage_events", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column("from_stage", stage_enum("from_stage")),
+    Column("to_stage", stage_enum("to_stage"), nullable=False),
+    Column("occurred_at", UTCDateTime(), nullable=False),
+    sqlite_autoincrement=True,
+)
+
+app_state = Table(
+    "app_state", metadata,
+    Column("id", Integer, primary_key=True),
+    Column("seeded", Boolean, nullable=False),
+)
