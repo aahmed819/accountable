@@ -147,3 +147,26 @@ test('works follow-ups, updates a deal, and resumes saved sales work in Chrome',
   await expect(totals.getByText(formatUsd(before.open_value_cents))).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('keeps every cent of large revenue totals in the chart and tooltip', async ({ page }) => {
+  const response = await page.request.get('/api/deals')
+  expect(response.ok()).toBeTruthy()
+  const records: { id: number; stage: string; organization_id: number }[] = await response.json()
+  for (const deal of records.filter(deal => deal.stage === 'Won')) {
+    expect((await page.request.delete(`/api/deals/${deal.id}`)).ok()).toBeTruthy()
+  }
+  for (const [index, value] of ['90071992547409.82', '90071992547409.91'].entries()) {
+    const created = await page.request.post('/api/deals', { data: {
+      name: `Large win ${index + 1}`, organization_id: records[0].organization_id,
+      stage: 'Won', value, expected_close_date: '2026-11-24',
+    } })
+    expect(created.ok()).toBeTruthy()
+  }
+
+  await page.goto('/')
+  const revenue = page.getByRole('region', { name: 'Revenue won' })
+  const amount = 'USD 180,143,985,094,819.73'
+  await expect(revenue.locator('.chart-stat').getByText(amount, { exact: true })).toBeVisible()
+  await revenue.locator('.recharts-area-dots .recharts-dot').last().hover()
+  await expect(revenue.locator('.recharts-tooltip-wrapper')).toContainText(amount)
+})

@@ -1,13 +1,20 @@
-export const money = (cents: number) =>
-  `USD ${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+import type { Cents } from './types'
 
-export function calendarDate(value: string) {
-  const [year, month, day] = value.split('-').map(Number)
-  return new Date(year, month - 1, day)
+export function dollarAmount(cents: Cents, grouped = false) {
+  const amount = BigInt(cents)
+  const dollars = amount / 100n
+  const fraction = (amount % 100n).toString().padStart(2, '0')
+  return `${grouped ? dollars.toLocaleString('en-US') : dollars}.${fraction}`
+}
+
+export const money = (cents: Cents) => `USD ${dollarAmount(cents, true)}`
+
+export function formatCalendarDate(value: string, options: Intl.DateTimeFormatOptions) {
+  return new Date(`${value}T00:00:00Z`).toLocaleDateString('en-GB', { ...options, timeZone: 'UTC' })
 }
 
 export function dateLabel(value: string, long = false) {
-  return calendarDate(value).toLocaleDateString('en-GB', {
+  return formatCalendarDate(value, {
     day: 'numeric', month: long ? 'long' : 'short', ...(long ? { year: 'numeric' } : {}),
   })
 }

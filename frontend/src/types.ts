@@ -7,6 +7,7 @@ export const closed = (stage: Stage) => stage === 'Won' || stage === 'Lost'
 export const statuses = ['Lead', 'Qualified', 'Customer'] as const
 export type ContactStatus = typeof statuses[number]
 export type Kind = 'organizations' | 'contacts' | 'deals'
+export type Cents = number | string | bigint
 
 export interface RecordLink { id: number; name: string }
 export interface Organization extends RecordLink {
@@ -39,6 +40,6 @@ export interface Deal extends RecordLink {
 
 export interface Totals {
   open_count: number
-  open_value_cents: number
-  expected_revenue_cents: number
+  open_value_cents: Cents
+  expected_revenue_cents: Cents
 }

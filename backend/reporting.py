@@ -3,9 +3,22 @@ from datetime import date
 from sqlalchemy import select
 
 from backend.activities import activity_entry, newest_first, stage_entry
+from backend.inputs import MAX_SAFE_CENTS
 from backend.records import rows
 from backend.deals import list_deals
 from backend.schema import CLOSED_STAGES, STAGES, activities, contacts, deals, stage_events
+
+
+def json_report(value):
+    """Keep cents exact when a report total exceeds JavaScript's integer range."""
+    if isinstance(value, dict):
+        return {
+            key: str(item) if key.endswith("_cents") and item > MAX_SAFE_CENTS else json_report(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [json_report(item) for item in value]
+    return value
 
 
 def sum_totals(totals):

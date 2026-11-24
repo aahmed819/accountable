@@ -126,3 +126,24 @@ test('starts at the seeded dashboard and manages linked records across reload, r
   await expect(sample).toBeVisible()
   await expect(row(page, 'Modified sample')).toHaveCount(0)
 })
+
+test('preserves every cent of a large deal when editing another field', async ({ page }) => {
+  await page.goto('/deals')
+  await page.getByRole('button', { name: 'Add deal' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Name').fill('Large contract')
+  await dialog.getByLabel('Organization').selectOption({ label: 'Northline Studio' })
+  await dialog.getByLabel('Value (USD)').fill('90071992547409.82')
+  await save(dialog)
+
+  const formatted = 'USD 90,071,992,547,409.82'
+  const contract = row(page, 'Large contract')
+  await expect(contract.getByText(formatted)).toBeVisible()
+  await contract.getByRole('button', { name: 'Edit Large contract' }).click()
+  await expect(dialog.getByLabel('Value (USD)')).toHaveValue('90071992547409.82')
+  await dialog.getByLabel('Name').fill('Renamed contract')
+  await save(dialog)
+  await row(page, 'Renamed contract').getByRole('link', { name: 'Renamed contract' }).click()
+  await page.reload()
+  await expect(page.getByText(formatted, { exact: true })).toBeVisible()
+})

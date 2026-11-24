@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export class ApiError extends Error {
   constructor(readonly status: number, message: string, readonly fields: Record<string, string> = {}) {
@@ -29,9 +29,11 @@ export function asApiError(error: unknown) {
 export function useResource<T>(path: string | null) {
   const [version, setVersion] = useState(0)
   const [result, setResult] = useState<{ path: string; data?: T; error?: ApiError }>()
+  const activeRequest = useRef<AbortController>(null)
   useEffect(() => {
     if (!path) return
     const request = new AbortController()
+    activeRequest.current = request
     api<T>(path, { signal: request.signal }).then(
       data => { if (!request.signal.aborted) setResult({ path, data }) },
       error => { if (!request.signal.aborted) setResult({ path, error: asApiError(error) }) },
@@ -41,6 +43,11 @@ export function useResource<T>(path: string | null) {
   return {
     ...(result?.path === path ? result : {}),
     reload: () => setVersion(current => current + 1),
-    replace: (data: T) => { if (path) setResult({ path, data }) },
+    replace: (data: T) => {
+      if (!path) return
+      // The saved response supersedes any read that was already in flight.
+      activeRequest.current?.abort()
+      setResult({ path, data })
+    },
   }
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
-  DndContext, DragOverlay, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors,
-  type DragEndEvent,
+  DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors,
+  type CollisionDetection, type DragEndEvent,
 } from '@dnd-kit/core'
 import { Link } from 'react-router-dom'
 import { asApiError, save, useResource } from '../api'
@@ -11,6 +11,14 @@ import { closed, type Deal, type Stage, type Totals } from '../types'
 import { Icon, LateLabel, Loading, PageHeader, StageLabel } from '../ui'
 import { optimisticMove, type Board, type Column, type Move } from './board'
 import { MoveDialog } from './MoveDialog'
+
+const detectDrop: CollisionDetection = ({ pointerCoordinates, droppableContainers }) => {
+  if (!pointerCoordinates) return []
+  const { x, y } = pointerCoordinates
+  // Hit-test the visible card first, falling back to its lane for drops in open space.
+  const id = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop-id]')?.dataset.dropId
+  return id && droppableContainers.some(container => container.id === id) ? [{ id }] : []
+}
 
 export function PipelineMetrics({ totals, compact = false }: { totals: Totals; compact?: boolean }) {
   return <>
@@ -33,8 +41,9 @@ function CardDetails({ deal }: { deal: Deal }) {
 
 function DealCard({ deal, busy, onMove }: { deal: Deal; busy: boolean; onMove: () => void }) {
   const drag = useDraggable({ id: deal.id, data: { deal }, disabled: busy })
-  const drop = useDroppable({ id: `before-${deal.id}`, data: { stage: deal.stage, next_id: deal.id }, disabled: busy })
-  return <div ref={drop.setNodeRef} className="card-slot"><article className={`deal-card${deal.late ? ' is-late' : ''}${drop.isOver && !drag.isDragging ? ' drop-target' : ''}${drag.isDragging ? ' dragging' : ''}`}>
+  const dropId = `before-${deal.id}`
+  const drop = useDroppable({ id: dropId, data: { stage: deal.stage, next_id: deal.id }, disabled: busy })
+  return <div ref={drop.setNodeRef} data-drop-id={dropId} className="card-slot"><article className={`deal-card${deal.late ? ' is-late' : ''}${drop.isOver && !drag.isDragging ? ' drop-target' : ''}${drag.isDragging ? ' dragging' : ''}`}>
     <div className="card-heading">
       <Link to={`/deals/${deal.id}`}>{deal.name}</Link>
       <button type="button" ref={drag.setNodeRef} className="drag-handle" {...drag.listeners} disabled={busy}
@@ -47,8 +56,9 @@ function DealCard({ deal, busy, onMove }: { deal: Deal; busy: boolean; onMove: (
 function ColumnView({ column, busy, onAdd, onMove }: {
   column: Column; busy: boolean; onAdd: (stage: Stage) => void; onMove: (deal: Deal) => void
 }) {
-  const drop = useDroppable({ id: `end-${column.stage}`, data: { stage: column.stage, next_id: null }, disabled: busy })
-  return <section className="board-lane" data-stage={column.stage} aria-label={`${column.stage} column`}>
+  const dropId = `end-${column.stage}`
+  const drop = useDroppable({ id: dropId, data: { stage: column.stage, next_id: null }, disabled: busy })
+  return <section ref={drop.setNodeRef} data-drop-id={dropId} className="board-lane" data-stage={column.stage} aria-label={`${column.stage} column`}>
     <header className="lane-head">
       <h3><StageLabel stage={column.stage} /><span className="count">{column.deals.length}</span></h3>
       <dl>
@@ -60,7 +70,7 @@ function ColumnView({ column, busy, onAdd, onMove }: {
       {column.deals.map(deal => <DealCard key={deal.id} deal={deal} busy={busy} onMove={() => onMove(deal)} />)}
       {!column.deals.length && <p className="empty-list">No deals</p>}
     </div>
-    <div ref={drop.setNodeRef} className={`lane-end${drop.isOver ? ' drop-target' : ''}`} data-testid={`end-${column.stage}`}>
+    <div className={`lane-end${drop.isOver ? ' drop-target' : ''}`}>
       <button type="button" className="button lane-add" disabled={busy} aria-label={`Add deal to ${column.stage}`} onClick={() => onAdd(column.stage)}>
         <Icon name="add" />Add deal
       </button>
@@ -112,7 +122,7 @@ export function Pipeline() {
     </section>
     {error && <p className="message error board-error" role="alert">{error}</p>}
     <div className="board-scroll" role="region" aria-label="Pipeline board" tabIndex={0}>
-      <DndContext sensors={sensors} collisionDetection={pointerWithin}
+      <DndContext sensors={sensors} collisionDetection={detectDrop}
         onDragStart={({ active }) => { setError(''); setActive(active.data.current?.deal) }}
         onDragEnd={drop} onDragCancel={() => setActive(undefined)}>
         <div className="stage-board">
@@ -124,7 +134,7 @@ export function Pipeline() {
             </div>
           </section>)}
         </div>
-        <DragOverlay dropAnimation={null}>{active && <div className="deal-card drag-preview">
+        <DragOverlay dropAnimation={null} style={{ pointerEvents: 'none' }}>{active && <div className="deal-card drag-preview">
           <strong>{active.name}</strong><CardDetails deal={active} />
         </div>}</DragOverlay>
       </DndContext>

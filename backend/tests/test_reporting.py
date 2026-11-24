@@ -103,3 +103,33 @@ def test_board_and_dashboard_agree_and_deletion_removes_historical_figures(clien
     assert client.delete(f"/api/deals/{deal['id']}").status_code == 204
     after = client.get("/api/dashboard").json()
     assert after == before
+
+
+def test_report_endpoints_keep_large_totals_exact_across_moves(client, deal_draft):
+    with write_transaction(client.app.state.engine) as connection:
+        connection.execute(deals.delete())
+
+    first = client.post("/api/deals", json={**deal_draft, "value": "90071992547409.82", "probability": 100})
+    second = client.post("/api/deals", json={**deal_draft, "value": "90071992547409.91", "probability": 100})
+    assert first.status_code == second.status_code == 201
+    assert first.json()["value_cents"] == 9007199254740982
+    total = "18014398509481973"
+
+    board = client.get("/api/pipeline").json()
+    assert board["open_value_cents"] == board["expected_revenue_cents"] == total
+    assert board["columns"][0]["open_value_cents"] == total
+    assert board["columns"][1]["open_value_cents"] == 0
+    report = client.get("/api/dashboard").json()
+    assert report["open_value_cents"] == report["stages"][0]["open_value_cents"] == total
+    assert report["funnel"][0]["value_cents"] == total
+
+    moved = client.post(f"/api/deals/{first.json()['id']}/move", json={"stage": "Negotiation"})
+    assert moved.status_code == 200
+    assert moved.json()["expected_revenue_cents"] == "15762598695796728"
+    assert moved.json()["columns"][3]["expected_revenue_cents"] == 6755399441055737
+
+    for response in (first, second):
+        assert client.post(f"/api/deals/{response.json()['id']}/move", json={"stage": "Won"}).status_code == 200
+    report = client.get("/api/dashboard").json()
+    assert report["open_value_cents"] == 0
+    assert report["months"][-1]["revenue_cents"] == report["funnel"][-1]["value_cents"] == total

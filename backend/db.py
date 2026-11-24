@@ -2,8 +2,10 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 import os
 from pathlib import Path
+from sqlite3 import SQLITE_DBCONFIG_ENABLE_FKEY
 
-from sqlalchemy import Connection, URL, create_engine, event, select
+from sqlalchemy import Connection, URL, create_engine, event, false, select
+from sqlalchemy.schema import CreateTable
 
 from backend.schema import app_state, metadata
 
@@ -16,31 +18,30 @@ def database_path():
 
 def open_database(path):
     path.parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(URL.create("sqlite", database=str(path)))
+    engine = create_engine(URL.create("sqlite", database=str(path)), connect_args={"autocommit": False})
 
     @event.listens_for(engine, "connect")
     def configure_sqlite(connection, _):
-        connection.isolation_level = None
-        connection.execute("PRAGMA foreign_keys=ON")
-
-    @event.listens_for(engine, "begin")
-    def begin_transaction(connection):
-        # SQLite must reserve the write lock before reading positions or relationships.
-        connection.exec_driver_sql("BEGIN IMMEDIATE" if connection.get_execution_options().get("write") else "BEGIN")
+        connection.setconfig(SQLITE_DBCONFIG_ENABLE_FKEY, True)
 
     return engine
 
 
 @contextmanager
-def write_transaction(engine) -> Iterator[Connection]:
-    with engine.connect().execution_options(write=True) as connection, connection.begin():
+def write_transaction(engine, *, initialize_schema=False) -> Iterator[Connection]:
+    with engine.begin() as connection:
+        # Acquire SQLite's write lock before reading positions, relationships, or seed state.
+        if initialize_schema:
+            connection.execute(CreateTable(app_state, if_not_exists=True))
+        else:
+            connection.execute(app_state.update().where(false()).values(seeded=app_state.c.seeded))
         yield connection
 
 
 def initialize(engine):
     from backend.seed import populate_samples
 
-    with write_transaction(engine) as connection:
+    with write_transaction(engine, initialize_schema=True) as connection:
         metadata.create_all(connection)
         if connection.scalar(select(app_state.c.seeded).where(app_state.c.id == 1)) is None:
             populate_samples(connection)

@@ -2,7 +2,7 @@ from datetime import UTC
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, Enum, ForeignKey, Integer,
-    MetaData, String, Table, UniqueConstraint,
+    MetaData, String, Table, UniqueConstraint, column, func,
 )
 from sqlalchemy.types import TypeDecorator
 
@@ -41,6 +41,10 @@ def stage_enum(name):
     return Enum(*STAGES, name=name, create_constraint=True)
 
 
+def nonblank(field):
+    return CheckConstraint(func.length(func.trim(column(field))) > 0)
+
+
 organizations = Table(
     "organizations", metadata,
     Column("id", Integer, primary_key=True),
@@ -48,7 +52,7 @@ organizations = Table(
     Column("website", String),
     Column("industry", String),
     Column("notes", String),
-    CheckConstraint("length(trim(name)) > 0"),
+    nonblank("name"),
     sqlite_autoincrement=True,
 )
 
@@ -61,7 +65,7 @@ contacts = Table(
     Column("email", String),
     Column("phone", String),
     Column("job_title", String),
-    CheckConstraint("length(trim(name)) > 0"),
+    nonblank("name"),
     sqlite_autoincrement=True,
 )
 
@@ -78,10 +82,10 @@ deals = Table(
     Column("actual_close_date", Date),
     Column("position", Integer, nullable=False),
     UniqueConstraint("stage", "position"),
-    CheckConstraint("length(trim(name)) > 0"),
-    CheckConstraint("value_cents >= 0"),
-    CheckConstraint("probability BETWEEN 0 AND 100"),
-    CheckConstraint("(stage IN ('Won', 'Lost')) = (actual_close_date IS NOT NULL)"),
+    nonblank("name"),
+    CheckConstraint(column("value_cents") >= 0),
+    CheckConstraint(column("probability").between(0, 100)),
+    CheckConstraint(column("stage").in_(CLOSED_STAGES) == column("actual_close_date").is_not(None)),
     sqlite_autoincrement=True,
 )
 
@@ -95,9 +99,9 @@ activities = Table(
     Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), index=True),
     Column("follow_up_date", Date),
     Column("completed_at", UTCDateTime()),
-    CheckConstraint("length(trim(description)) > 0"),
-    CheckConstraint("(contact_id IS NULL) <> (deal_id IS NULL)"),
-    CheckConstraint("follow_up_date IS NOT NULL OR completed_at IS NULL"),
+    nonblank("description"),
+    CheckConstraint(column("contact_id").is_(None) != column("deal_id").is_(None)),
+    CheckConstraint(column("follow_up_date").is_not(None) | column("completed_at").is_(None)),
     sqlite_autoincrement=True,
 )
 

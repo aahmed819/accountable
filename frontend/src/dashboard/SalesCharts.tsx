@@ -2,11 +2,11 @@ import { useId } from 'react'
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Dot, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
-import { calendarDate, money } from '../format'
+import { formatCalendarDate, money } from '../format'
 import type { FunnelStep, Month } from './types'
 
-const monthShort = (value: string) => calendarDate(value).toLocaleDateString('en-GB', { month: 'short' })
-const monthLong = (value: string) => calendarDate(value).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+const monthShort = (value: string) => formatCalendarDate(value, { month: 'short' })
+const monthLong = (value: string) => formatCalendarDate(value, { month: 'long', year: 'numeric' })
 const axisTick = { fill: 'var(--muted)' }
 const shortUsd = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 
@@ -23,20 +23,22 @@ function ChartValues({ months, type }: { months: Month[]; type: 'revenue' | 'win
 function RevenueChart({ months }: { months: Month[] }) {
   const id = useId()
   const latest = months.at(-1)
-  const tickStep = Math.max(1, Math.ceil(Math.max(0, ...months.map(month => month.revenue_cents)) / 3_000_000)) * 1_000_000
+  const points = months.map(month => ({ ...month, plotRevenue: Number(month.revenue_cents) }))
+  const tickStep = Math.max(1, Math.ceil(Math.max(0, ...points.map(point => point.plotRevenue)) / 3_000_000)) * 1_000_000
   const ticks = [0, tickStep, 2 * tickStep, 3 * tickStep]
   return <section className="panel revenue-chart" aria-labelledby={id}>
     <div className="section-heading"><h2 id={id}>Revenue won</h2><span className="muted chart-period">Last 6 months</span></div>
     {latest && <p className="chart-stat"><strong>{money(latest.revenue_cents)}</strong> in {monthShort(latest.month)}</p>}
     <div className="chart-plot" aria-hidden="true">
       <ResponsiveContainer width="100%" height={180}>
-        <AreaChart data={months} margin={{ left: 0, right: 15, top: 20, bottom: 0 }} accessibilityLayer={false}>
+        <AreaChart data={points} margin={{ left: 0, right: 15, top: 20, bottom: 0 }} accessibilityLayer={false}>
           <CartesianGrid stroke="#dfe8e9" strokeDasharray="4 4" vertical={false} />
           <XAxis dataKey="month" tickFormatter={monthShort} tick={axisTick} tickLine={false} axisLine={false} />
           <YAxis width={67} ticks={ticks} domain={[0, 3 * tickStep]} tick={axisTick} tickLine={false} axisLine={false}
             tickFormatter={value => `USD ${shortUsd.format(Number(value) / 100).toLowerCase()}`} />
-          <Tooltip labelFormatter={label => monthLong(String(label))} formatter={value => [money(Number(value)), 'Revenue won']} />
-          <Area type="linear" dataKey="revenue_cents" stroke="#087e67" strokeWidth={2.5} fill="#dff8ee" fillOpacity={1}
+          <Tooltip labelFormatter={label => monthLong(String(label))}
+            formatter={(_, _name, point) => [money(point.payload.revenue_cents), 'Revenue won']} />
+          <Area type="linear" dataKey="plotRevenue" stroke="#087e67" strokeWidth={2.5} fill="#dff8ee" fillOpacity={1}
             dot={({ cx, cy, index }) => <Dot key={index} cx={cx} cy={cy} r={index === months.length - 1 ? 5 : 3.5}
               fill={index === months.length - 1 ? 'var(--green)' : 'var(--white)'} stroke="#087e67" strokeWidth={2.5} />}
             isAnimationActive={false} />
@@ -71,13 +73,13 @@ function WinsChart({ months }: { months: Month[] }) {
 }
 
 export function SalesFunnel({ steps }: { steps: FunnelStep[] }) {
-  const maximum = Math.max(1, ...steps.map(step => step.value_cents))
+  const maximum = Math.max(1, ...steps.map(step => Number(step.value_cents)))
   return <section className="panel funnel-chart" aria-labelledby="funnel-heading">
     <div className="list-heading"><h2 id="funnel-heading">Sales funnel</h2></div>
     <p className="muted">Value of deals that entered each stage. Deals can start at any stage.</p>
     <ul className="funnel-rows">{steps.map(step => <li className="funnel-row" key={step.stage} data-stage={step.stage}>
       <span>{step.stage}</span>
-      <div className="funnel-track" aria-hidden="true"><div style={{ width: `${step.value_cents / maximum * 100}%` }} /></div>
+      <div className="funnel-track" aria-hidden="true"><div style={{ width: `${Number(step.value_cents) / maximum * 100}%` }} /></div>
       <strong className="numeric">{money(step.value_cents)}</strong>
     </li>)}</ul>
   </section>

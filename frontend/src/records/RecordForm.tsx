@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError, asApiError, save, useResource } from '../api'
-import { localInput } from '../format'
+import { dollarAmount, localInput } from '../format'
 import { closed, probabilities, stages, statuses, type Contact, type Deal, type Kind, type Organization, type RecordLink, type Stage } from '../types'
 import { Field, FormActions, FormError, Loading, Modal } from '../ui'
 import { labels } from './labels'
@@ -96,7 +96,7 @@ export function RecordForm({ kind, record, stage, onClose, onSaved }: Props) {
         </select></Field>
         <div className="form-row">
           <Field label="Value (USD)" error={errors.value}><input name="value" type="number" min="0" step="0.01"
-            defaultValue={record?.value_cents === undefined ? '' : (record.value_cents / 100).toFixed(2)} /></Field>
+            defaultValue={record?.value_cents === undefined ? '' : dollarAmount(record.value_cents)} /></Field>
           <Field label="Probability (%)" error={errors.probability}><input name="probability" type="number" min="0" max="100" step="1"
             value={probability} disabled={changingStage} onChange={event => setProbability(event.target.value)} /></Field>
         </div>

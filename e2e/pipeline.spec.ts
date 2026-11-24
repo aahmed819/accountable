@@ -20,8 +20,9 @@ async function moveWithKeyboard(page: Page, name: string, stage: string, positio
   await expect(move).toBeFocused()
 }
 
-async function dragBefore(page: Page, source: Locator, destination: Locator) {
+async function dragTo(page: Page, source: Locator, destination: Locator) {
   const handle = source.locator('.drag-handle')
+  await expect(handle).toBeEnabled()
   await handle.scrollIntoViewIfNeeded()
   await destination.scrollIntoViewIfNeeded()
   const from = await handle.boundingBox()
@@ -29,7 +30,7 @@ async function dragBefore(page: Page, source: Locator, destination: Locator) {
   if (!from || !to) throw new Error('Could not locate the drag handle or destination card.')
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
   await page.mouse.down()
-  await page.mouse.move(to.x + to.width / 2, to.y + 2, { steps: 18 })
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 18 })
   await page.mouse.up()
 }
 
@@ -71,7 +72,7 @@ test('adds, reorders, drags, and moves a deal while preserving exact board posit
   await expect(pilot).toBeVisible()
 
   const destination = proposal.getByRole('article').filter({ has: page.getByRole('link', { name: proposalBefore[1], exact: true }) })
-  await dragBefore(page, pilot, destination)
+  await dragTo(page, pilot, destination)
   await expect(cardNames(proposal)).toHaveText([proposalBefore[0], 'Board pilot', ...proposalBefore.slice(1)])
   await expect(pilot).toContainText('35%')
   await expect(pilot.getByRole('button', { name: 'Move Board pilot' })).toBeEnabled()
@@ -108,4 +109,30 @@ test('adds, reorders, drags, and moves a deal while preserving exact board posit
   await page.getByRole('navigation').getByRole('link', { name: 'Deals' }).click()
   const lateRow = page.getByRole('row').filter({ has: page.getByRole('link', { name: 'Northline website refresh' }) })
   await expect(lateRow.getByText(/Late$/)).toBeVisible()
+})
+
+test('accepts drops on the empty state and in open space around cards', async ({ page }) => {
+  const response = await page.request.get('/api/deals')
+  expect(response.ok()).toBeTruthy()
+  const deals: { id: number; stage: string }[] = await response.json()
+  for (const deal of deals.filter(deal => deal.stage === 'Qualified')) {
+    expect((await page.request.delete(`/api/deals/${deal.id}`)).ok()).toBeTruthy()
+  }
+
+  await page.goto('/pipeline')
+  const initial = column(page, 'New')
+  const qualified = column(page, 'Qualified')
+  const source = initial.getByRole('article').first()
+  await expect(source).toBeVisible()
+  const [first, second] = await cardNames(initial).allTextContents()
+
+  await dragTo(page, source, qualified.getByText('No deals'))
+  await expect(cardNames(qualified)).toHaveText([first])
+  await expect(source).toContainText(second)
+
+  await dragTo(page, source, qualified.getByRole('heading', { name: /Qualified/ }))
+  await expect(cardNames(qualified)).toHaveText([first, second])
+  await expect(qualified.getByRole('button', { name: `Move ${second}`, exact: true })).toBeEnabled()
+  await page.reload()
+  await expect(cardNames(qualified)).toHaveText([first, second])
 })

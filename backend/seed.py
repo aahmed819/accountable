@@ -96,7 +96,7 @@ def populate_samples(connection, *, today=None, now=None):
 
 
 def reset_samples(engine):
-    with write_transaction(engine) as connection:
+    with write_transaction(engine, initialize_schema=True) as connection:
         metadata.create_all(connection)
         for table in reversed(metadata.sorted_tables):
             connection.execute(table.delete())

@@ -210,7 +210,7 @@ dialog::backdrop { background: #073b4c55; }
 .lane-head dt { color: var(--muted); font-size: 11px; }
 .lane-head dd { font: 600 10.5px var(--mono); white-space: nowrap; }
 .lane-content { display: flex; flex-direction: column; max-height: 497px; padding: 0 8px 5px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #a4bfc3 transparent; }
-.card-slot { flex: none; padding-top: 8px; }
+.card-slot { flex: none; margin-inline: -8px; padding: 8px 8px 0; }
 .card-slot:first-child { padding-top: 5px; }
 .deal-card { min-width: 0; min-height: 111px; padding: 10px 9px 9px; border-radius: 8px; background: var(--white); box-shadow: 0 2px 4px #073b4c09; }
 .deal-card.drop-target { box-shadow: 0 -3px var(--green-ink); }

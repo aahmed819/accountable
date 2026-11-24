@@ -51,3 +51,19 @@ test('labels a follow-up due today and links to the owner', async () => {
   expect(await screen.findByText('Due today')).toBeVisible()
   expect(screen.getByRole('link', { name: 'Call Jordan' })).toHaveAttribute('href', '/contacts/3')
 })
+
+test('displays exact totals for revenue and funnel values above the safe integer range', async () => {
+  const cents = '18014398509481973'
+  const formatted = 'USD 180,143,985,094,819.73'
+  renderDashboard({
+    ...snapshot,
+    open_value_cents: cents,
+    months: [{ month: '2026-03-01', revenue_cents: cents, count: 2 }],
+    funnel: [{ stage: 'Won', value_cents: cents }],
+  })
+  await userEvent.click(await screen.findByText('Monthly revenue values'))
+  expect(within(screen.getByRole('region', { name: 'Pipeline totals' })).getByText(formatted)).toBeVisible()
+  expect(within(screen.getByRole('region', { name: 'Sales funnel' })).getByText(formatted)).toBeVisible()
+  const details = screen.getByText('Monthly revenue values').closest('details')!
+  expect(within(details).getByText(formatted)).toBeVisible()
+})
