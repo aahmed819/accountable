@@ -12,8 +12,8 @@ export function dateLabel(value: string, long = false) {
   })
 }
 
-export const timeLabel = (value: string) => new Date(value).toLocaleString('en-GB', {
-  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+export const timeLabel = (value: string, includeYear = true) => new Date(value).toLocaleString('en-GB', {
+  day: 'numeric', month: 'short', ...(includeYear ? { year: 'numeric' } : {}), hour: '2-digit', minute: '2-digit',
 })
 
 export function localInput(date: Date) {

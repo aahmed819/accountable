@@ -75,7 +75,7 @@ export function RecordDetail({ kind }: { kind: Kind }) {
         <h2>Deals</h2><Related items={row.deals} kind="deals" />
       </section>}
     </div>
-    {kind !== 'organizations' && <Timeline key={row.id} owner={kind} id={row.id} />}
+    {kind !== 'organizations' && <Timeline key={`${row.id}:${row.stage ?? ''}`} owner={kind} id={row.id} />}
     {dialog === 'edit' && <RecordForm kind={kind} record={row} onClose={close} onSaved={() => { close(); resource.reload() }} />}
     {dialog === 'delete' && <DeleteRecord kind={kind} record={row} onClose={close} onDeleted={() => navigate(back)} />}
   </>

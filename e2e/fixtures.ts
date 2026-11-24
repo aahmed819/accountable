@@ -3,11 +3,23 @@ import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from 'node:chil
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apiPort } from '../playwright.config'
+import { apiPort, singleProcess } from '../playwright.config'
 
 type Service = { restart: () => Promise<void>; reset: () => void }
 
-export const test = base.extend<{ service: Service }>({
+// Chromium's single-process mode needs a fresh browser for each test context.
+const browserTest = singleProcess ? base.extend({
+  context: async ({ playwright, launchOptions, baseURL }, use) => {
+    const browser = await playwright.chromium.launch(launchOptions)
+    try {
+      await use(await browser.newContext({ baseURL }))
+    } finally {
+      await browser.close()
+    }
+  },
+}) : base
+
+export const test = browserTest.extend<{ service: Service }>({
   service: [async ({}, use) => {
     const directory = await mkdtemp(join(tmpdir(), 'accountable-e2e-'))
     const env = { ...process.env, ACCOUNTABLE_DB_PATH: join(directory, 'app.sqlite3'), ACCOUNTABLE_API_PORT: apiPort }

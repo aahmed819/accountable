@@ -12,10 +12,12 @@ import { Icon, LateLabel, Loading, PageHeader, StageLabel } from '../ui'
 import { optimisticMove, type Board, type Column, type Move } from './board'
 import { MoveDialog } from './MoveDialog'
 
-export function PipelineMetrics({ totals }: { totals: Totals }) {
+export function PipelineMetrics({ totals, compact = false }: { totals: Totals; compact?: boolean }) {
   return <>
-    <div className="metric"><h2>Open pipeline</h2><strong>{money(totals.open_value_cents)}</strong><p>{totals.open_count} open deals</p></div>
-    <div className="metric"><h2>Expected revenue</h2><strong>{money(totals.expected_revenue_cents)}</strong><p>Weighted by close probability</p></div>
+    <div className="metric"><h2>Open pipeline</h2><strong>{money(totals.open_value_cents)}</strong>
+      {!compact && <p>{totals.open_count} open deals</p>}</div>
+    <div className="metric"><h2>Expected revenue</h2><strong>{money(totals.expected_revenue_cents)}</strong>
+      {!compact && <p>Weighted by close probability</p>}</div>
   </>
 }
 
@@ -23,21 +25,22 @@ function CardDetails({ deal }: { deal: Deal }) {
   return <>
     <div className="card-organization">{deal.organization_name}</div>
     <div className="card-values"><strong>{money(deal.value_cents)}</strong><span>{deal.probability}%</span></div>
-    <div className="card-date"><time dateTime={deal.close_date}>{dateLabel(deal.close_date, true)}</time>{deal.late && <LateLabel />}</div>
+    <div className="card-date"><time dateTime={deal.close_date} title={dateLabel(deal.close_date, true)}>
+      <Icon name="calendar_today" />{dateLabel(deal.close_date)}
+    </time>{deal.late && <LateLabel />}</div>
   </>
 }
 
 function DealCard({ deal, busy, onMove }: { deal: Deal; busy: boolean; onMove: () => void }) {
   const drag = useDraggable({ id: deal.id, data: { deal }, disabled: busy })
   const drop = useDroppable({ id: `before-${deal.id}`, data: { stage: deal.stage, next_id: deal.id }, disabled: busy })
-  return <div ref={drop.setNodeRef} className="card-slot"><article className={`deal-card${drop.isOver && !drag.isDragging ? ' drop-target' : ''}${drag.isDragging ? ' dragging' : ''}`}>
+  return <div ref={drop.setNodeRef} className="card-slot"><article className={`deal-card${deal.late ? ' is-late' : ''}${drop.isOver && !drag.isDragging ? ' drop-target' : ''}${drag.isDragging ? ' dragging' : ''}`}>
     <div className="card-heading">
       <Link to={`/deals/${deal.id}`}>{deal.name}</Link>
-      <span ref={drag.setNodeRef} className="drag-handle" {...drag.listeners} aria-hidden="true"><Icon name="drag_indicator" /></span>
+      <button type="button" ref={drag.setNodeRef} className="drag-handle" {...drag.listeners} disabled={busy}
+        id={`move-${deal.id}`} aria-label={`Move ${deal.name}`} title="Move deal" onClick={onMove}><Icon name="drag_indicator" /></button>
     </div>
     <CardDetails deal={deal} />
-    <button type="button" className="text-button move-button" id={`move-${deal.id}`} aria-label={`Move ${deal.name}`}
-      disabled={busy} onClick={onMove}>Move</button>
   </article></div>
 }
 
@@ -50,16 +53,17 @@ function ColumnView({ column, busy, onAdd, onMove }: {
       <h3><StageLabel stage={column.stage} /><span className="count">{column.deals.length}</span></h3>
       <dl>
         <div><dt>Open value</dt><dd>{money(column.open_value_cents)}</dd></div>
-        <div><dt>Expected revenue</dt><dd>{money(column.expected_revenue_cents)}</dd></div>
+        <div><dt title="Expected revenue">Expected</dt><dd>{money(column.expected_revenue_cents)}</dd></div>
       </dl>
     </header>
     <div className="lane-content">
       {column.deals.map(deal => <DealCard key={deal.id} deal={deal} busy={busy} onMove={() => onMove(deal)} />)}
-      <div ref={drop.setNodeRef} className={`lane-end${drop.isOver ? ' drop-target' : ''}`} data-testid={`end-${column.stage}`}>
-        <button className="button lane-add" disabled={busy} aria-label={`Add deal to ${column.stage}`} onClick={() => onAdd(column.stage)}>
-          <Icon name="add" />Add deal
-        </button>
-      </div>
+      {!column.deals.length && <p className="empty-list">No deals</p>}
+    </div>
+    <div ref={drop.setNodeRef} className={`lane-end${drop.isOver ? ' drop-target' : ''}`} data-testid={`end-${column.stage}`}>
+      <button type="button" className="button lane-add" disabled={busy} aria-label={`Add deal to ${column.stage}`} onClick={() => onAdd(column.stage)}>
+        <Icon name="add" />Add deal
+      </button>
     </div>
   </section>
 }
@@ -99,8 +103,13 @@ export function Pipeline() {
 
   if (!board) return <><PageHeader title="Pipeline" /><Loading error={resource.error} /></>
   return <>
-    <PageHeader title="Pipeline" />
-    <section className="panel portfolio portfolio-content" aria-label="Pipeline totals"><PipelineMetrics totals={board} /></section>
+    <PageHeader title="Pipeline"><button type="button" className="button primary" onClick={() => setAdding('New')}>
+      <Icon name="add" />Add deal
+    </button></PageHeader>
+    <section className="panel board-summary" aria-label="Pipeline totals">
+      <PipelineMetrics totals={board} compact />
+      <p className="board-open-count">{board.open_count} open deals</p>
+    </section>
     {error && <p className="message error board-error" role="alert">{error}</p>}
     <div className="board-scroll" role="region" aria-label="Pipeline board" tabIndex={0}>
       <DndContext sensors={sensors} collisionDetection={pointerWithin}
