@@ -1,3 +1,9 @@
 The project has not yet started.
 
+The [MVP intent](intent.md) now identifies the first user, defines the dashboard's at-a-glance workflow, and describes the sales workflow to verify in a browser. Centralized team access is planned for a later release.
+
+The MVP uses manual entry for records carried over from Excel, highlights overdue follow-ups and late open deals on the dashboard, and blocks deletion of organizations with linked contacts or deals.
+
+The MVP success criteria include a workday trial to check whether a salesperson can give an accurate sales update using Accountable alone.
+
 The [brand skill](../.agents/skills/brand/SKILL.md) now contains Accountable's brand guidelines for all UI work.
