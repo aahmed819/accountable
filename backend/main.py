@@ -22,7 +22,11 @@ def create_app(db_path=None):
             engine.dispose()
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"], www_redirect=False)
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=["127.0.0.1", "localhost"],
+        www_redirect=False,
+    )
 
     @app.exception_handler(RecordError)
     async def record_error(_request: Request, error: RecordError):
@@ -40,7 +44,11 @@ def create_app(db_path=None):
             fields.setdefault(field, issue["msg"])
         return JSONResponse(
             status_code=422,
-            content={"code": "validation", "message": "Check the highlighted fields.", "fields": fields},
+            content={
+                "code": "validation",
+                "message": "Check the highlighted fields.",
+                "fields": fields,
+            },
         )
 
     @app.get("/api/health")

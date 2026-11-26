@@ -3,3 +3,7 @@
 Give contributors one specification for Accountable as it exists today. Include the original sales-tracking problem and the behavior the app supports. Keep each change’s goal and plan with its branch, and have reviewers flag code that the specification does not describe.
 
 This change covers documentation only.
+
+## Repository checks
+
+Give contributors one command that checks formatting, lint, complexity, types, secrets, and tests with an 80% unit coverage floor. Provide a quick run for unit tests and a format command that rewrites frontend and backend files. Keep the existing rules and fix any issues they surface.

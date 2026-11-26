@@ -1,8 +1,8 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Response
 
-from backend.api.common import read, write
+from backend.api.common import ReadConnection, WriteConnection
 from backend.deals import add_deal, delete_deal, edit_deal, list_deals
 from backend.inputs import DealInput
 from backend.records import get_record
@@ -17,28 +17,28 @@ def detailed_deal(connection, record_id):
 
 
 @router.get("")
-def all_deals(connection=Depends(read)):
+def all_deals(connection: ReadConnection):
     return list_deals(connection, date.today())
 
 
 @router.get("/{record_id}")
-def deal_detail(record_id: int, connection=Depends(read)):
+def deal_detail(record_id: int, connection: ReadConnection):
     return detailed_deal(connection, record_id)
 
 
 @router.post("", status_code=201)
-def create_deal(draft: DealInput, connection=Depends(write, scope="function")):
+def create_deal(draft: DealInput, connection: WriteConnection):
     record_id = add_deal(connection, draft)
     return detailed_deal(connection, record_id)
 
 
 @router.put("/{record_id}")
-def update_deal(record_id: int, draft: DealInput, connection=Depends(write, scope="function")):
+def update_deal(record_id: int, draft: DealInput, connection: WriteConnection):
     edit_deal(connection, record_id, draft, date.today())
     return detailed_deal(connection, record_id)
 
 
 @router.delete("/{record_id}", status_code=204)
-def remove_deal(record_id: int, connection=Depends(write, scope="function")):
+def remove_deal(record_id: int, connection: WriteConnection):
     delete_deal(connection, record_id)
     return Response(status_code=204)

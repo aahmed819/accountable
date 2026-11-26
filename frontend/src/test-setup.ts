@@ -7,8 +7,12 @@ afterEach(() => {
 })
 
 if (!HTMLDialogElement.prototype.showModal) {
-  HTMLDialogElement.prototype.showModal = function () { this.setAttribute('open', '') }
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '')
+  }
 }
 if (!HTMLDialogElement.prototype.close) {
-  HTMLDialogElement.prototype.close = function () { this.removeAttribute('open') }
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute('open')
+  }
 }

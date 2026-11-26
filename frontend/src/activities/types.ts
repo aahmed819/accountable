@@ -1,5 +1,5 @@
 export const activityTypes = ['note', 'call', 'email'] as const
-export type ActivityType = typeof activityTypes[number]
+export type ActivityType = (typeof activityTypes)[number]
 export type ActivityOwner = 'contacts' | 'deals'
 
 interface Event {
@@ -19,4 +19,9 @@ export interface StageEvent extends Event {
 export type TimelineEvent = StageEvent | Activity
 
 export const activityNames = { note: 'Note', call: 'Call', email: 'Email' } as const
-export const activityIcons = { note: 'notes', call: 'call', email: 'mail', stage: 'view_kanban' } as const
+export const activityIcons = {
+  note: 'notes',
+  call: 'call',
+  email: 'mail',
+  stage: 'view_kanban',
+} as const

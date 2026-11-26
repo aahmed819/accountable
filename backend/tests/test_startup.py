@@ -20,4 +20,9 @@ def test_api_accepts_local_hosts(client, host):
 def test_api_rejects_untrusted_hosts(client, host):
     headers = {"host": host}
     assert client.get("/api/organizations", headers=headers).status_code == 400
-    assert client.post("/api/organizations", headers=headers, json={"name": "Sample organization"}).status_code == 400
+    assert (
+        client.post(
+            "/api/organizations", headers=headers, json={"name": "Sample organization"}
+        ).status_code
+        == 400
+    )

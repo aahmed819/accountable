@@ -1,6 +1,8 @@
 import { dateLabel, formatCalendarDate, localInput, timeLabel } from './format'
 
-afterEach(() => { vi.unstubAllEnvs() })
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
 
 test.each([
   ['0001-01-01', '1 January 1'],

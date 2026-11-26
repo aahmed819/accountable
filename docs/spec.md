@@ -115,4 +115,4 @@ At narrow widths, the sidebar shows icons with accessible names and the dashboar
 
 ## Verification
 
-`npm test` runs frontend Vitest tests, backend pytest tests through uv, and Playwright browser tests. Tests use separate databases. The [tests and acceptance notes](STATUS.md#tests-and-acceptance) record completed verification and the status of the workday trial.
+`npm run check` checks format, lint, complexity, types, and secrets, then runs `npm test`. The tests include frontend Vitest tests, backend pytest tests through uv, and Playwright browser tests. Unit coverage has an 80% minimum, and tests use separate databases. The [tests and acceptance notes](STATUS.md#tests-and-acceptance) record completed verification and the status of the workday trial.

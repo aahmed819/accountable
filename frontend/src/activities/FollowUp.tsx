@@ -2,8 +2,16 @@ import { useState } from 'react'
 import { asApiError, save } from '../api'
 import { Icon } from '../ui'
 
-export function CompleteFollowUp({ id, description, onComplete, compact = false }: {
-  id: number; description: string; onComplete: () => void; compact?: boolean
+export function CompleteFollowUp({
+  id,
+  description,
+  onComplete,
+  compact = false,
+}: {
+  id: number
+  description: string
+  onComplete: () => void
+  compact?: boolean
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -21,11 +29,23 @@ export function CompleteFollowUp({ id, description, onComplete, compact = false 
     }
   }
 
-  return <div className="follow-up-action">
-    <button type="button" className={compact ? 'complete-toggle' : 'text-button'} onClick={complete} disabled={busy}
-      aria-label={`Mark done: ${description}`} title={compact ? 'Mark done' : undefined}>
-      {compact ? <Icon name="check" /> : 'Mark done'}
-    </button>
-    {error && <small className="field-error" role="alert">{error}</small>}
-  </div>
+  return (
+    <div className="follow-up-action">
+      <button
+        type="button"
+        className={compact ? 'complete-toggle' : 'text-button'}
+        onClick={complete}
+        disabled={busy}
+        aria-label={`Mark done: ${description}`}
+        title={compact ? 'Mark done' : undefined}
+      >
+        {compact ? <Icon name="check" /> : 'Mark done'}
+      </button>
+      {error && (
+        <small className="field-error" role="alert">
+          {error}
+        </small>
+      )}
+    </div>
+  )
 }

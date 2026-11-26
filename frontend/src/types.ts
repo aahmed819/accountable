@@ -1,15 +1,23 @@
 export const probabilities = {
-  New: 5, Qualified: 15, Proposal: 35, Negotiation: 75, Won: 100, Lost: 0,
+  New: 5,
+  Qualified: 15,
+  Proposal: 35,
+  Negotiation: 75,
+  Won: 100,
+  Lost: 0,
 } as const
 export type Stage = keyof typeof probabilities
 export const stages = Object.keys(probabilities) as Stage[]
 export const closed = (stage: Stage) => stage === 'Won' || stage === 'Lost'
 export const statuses = ['Lead', 'Qualified', 'Customer'] as const
-export type ContactStatus = typeof statuses[number]
+export type ContactStatus = (typeof statuses)[number]
 export type Kind = 'organizations' | 'contacts' | 'deals'
 export type Cents = number | string | bigint
 
-export interface RecordLink { id: number; name: string }
+export interface RecordLink {
+  id: number
+  name: string
+}
 export interface Organization extends RecordLink {
   website: string | null
   industry: string | null

@@ -1,23 +1,29 @@
-import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { runTasks } from './run-tasks.mjs'
 
+const scratch = mkdtempSync(join(tmpdir(), 'accountable-test-'))
+process.env.ACCOUNTABLE_VITE_CACHE_DIR ??= join(scratch, 'node_modules', '.vite')
+process.env.COVERAGE_FILE ??= join(scratch, '.coverage')
 const suites = [
-  ['Frontend (Vitest)', process.execPath, [process.env.npm_execpath, 'run', 'test', '--workspace', 'frontend']],
-  ['Backend (pytest)', 'uv', ['run', 'pytest']],
-  ['End-to-end (Playwright)', process.execPath, ['node_modules/@playwright/test/cli.js', 'test']],
+  [
+    'Frontend (Vitest)',
+    process.execPath,
+    [
+      process.env.npm_execpath, 'run', 'test', '--workspace', 'frontend', '--',
+      `--coverage.reportsDirectory=${join(scratch, 'coverage')}`,
+    ],
+  ],
+  ['Backend (pytest)', 'uv', ['run', 'pytest', '--cov']],
 ]
 
-const failed = []
-for (const [name, command, args] of suites) {
-  console.log(`\n--- ${name} ---`)
-  const result = spawnSync(command, args, { stdio: 'inherit' })
-  if (result.error) console.error(result.error.message)
-  if (result.signal) console.error(`Test process stopped by ${result.signal}`)
-  if (result.status !== 0) failed.push(name)
+if (!process.argv.includes('--unit')) {
+  suites.push(['End-to-end (Playwright)', process.execPath, ['node_modules/@playwright/test/cli.js', 'test']])
 }
 
-if (failed.length) {
-  console.error(`\nFailed suites: ${failed.join(', ')}`)
-  process.exitCode = 1
-} else {
-  console.log('\nAll test suites passed.')
+try {
+  runTasks(suites, 'test suites')
+} finally {
+  rmSync(scratch, { recursive: true, force: true })
 }

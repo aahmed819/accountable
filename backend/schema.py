@@ -1,8 +1,20 @@
 from datetime import UTC
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, Column, Date, DateTime, Enum, ForeignKey, Integer,
-    MetaData, String, Table, UniqueConstraint, column, func,
+    Boolean,
+    CheckConstraint,
+    Column,
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    UniqueConstraint,
+    column,
+    func,
 )
 from sqlalchemy.types import TypeDecorator
 
@@ -47,7 +59,8 @@ def nonblank(field):
 
 
 organizations = Table(
-    "organizations", metadata,
+    "organizations",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
     Column("website", String),
@@ -58,11 +71,21 @@ organizations = Table(
 )
 
 contacts = Table(
-    "contacts", metadata,
+    "contacts",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
-    Column("organization_id", ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True),
-    Column("status", Enum(*CONTACT_STATUSES, name="contact_status", create_constraint=True), nullable=False),
+    Column(
+        "organization_id",
+        ForeignKey("organizations.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    ),
+    Column(
+        "status",
+        Enum(*CONTACT_STATUSES, name="contact_status", create_constraint=True),
+        nullable=False,
+    ),
     Column("email", String),
     Column("phone", String),
     Column("job_title", String),
@@ -71,11 +94,19 @@ contacts = Table(
 )
 
 deals = Table(
-    "deals", metadata,
+    "deals",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
-    Column("organization_id", ForeignKey("organizations.id", ondelete="RESTRICT"), nullable=False, index=True),
-    Column("main_contact_id", ForeignKey("contacts.id", ondelete="SET NULL"), index=True),
+    Column(
+        "organization_id",
+        ForeignKey("organizations.id", ondelete="RESTRICT"),
+        nullable=False,
+        index=True,
+    ),
+    Column(
+        "main_contact_id", ForeignKey("contacts.id", ondelete="SET NULL"), index=True
+    ),
     Column("stage", stage_enum("deal_stage"), nullable=False),
     Column("value_cents", Integer, nullable=False),
     Column("probability", Integer, nullable=False),
@@ -86,14 +117,21 @@ deals = Table(
     nonblank("name"),
     CheckConstraint(column("value_cents") >= 0),
     CheckConstraint(column("probability").between(0, 100)),
-    CheckConstraint(column("stage").in_(CLOSED_STAGES) == column("actual_close_date").is_not(None)),
+    CheckConstraint(
+        column("stage").in_(CLOSED_STAGES) == column("actual_close_date").is_not(None)
+    ),
     sqlite_autoincrement=True,
 )
 
 activities = Table(
-    "activities", metadata,
+    "activities",
+    metadata,
     Column("id", Integer, primary_key=True),
-    Column("type", Enum(*ACTIVITY_TYPES, name="activity_type", create_constraint=True), nullable=False),
+    Column(
+        "type",
+        Enum(*ACTIVITY_TYPES, name="activity_type", create_constraint=True),
+        nullable=False,
+    ),
     Column("description", String, nullable=False),
     Column("occurred_at", UTCDateTime(), nullable=False),
     Column("contact_id", ForeignKey("contacts.id", ondelete="CASCADE"), index=True),
@@ -102,14 +140,22 @@ activities = Table(
     Column("completed_at", UTCDateTime()),
     nonblank("description"),
     CheckConstraint(column("contact_id").is_(None) != column("deal_id").is_(None)),
-    CheckConstraint(column("follow_up_date").is_not(None) | column("completed_at").is_(None)),
+    CheckConstraint(
+        column("follow_up_date").is_not(None) | column("completed_at").is_(None)
+    ),
     sqlite_autoincrement=True,
 )
 
 stage_events = Table(
-    "stage_events", metadata,
+    "stage_events",
+    metadata,
     Column("id", Integer, primary_key=True),
-    Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE"), nullable=False, index=True),
+    Column(
+        "deal_id",
+        ForeignKey("deals.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
     Column("from_stage", stage_enum("from_stage")),
     Column("to_stage", stage_enum("to_stage"), nullable=False),
     Column("occurred_at", UTCDateTime(), nullable=False),
@@ -117,7 +163,8 @@ stage_events = Table(
 )
 
 app_state = Table(
-    "app_state", metadata,
+    "app_state",
+    metadata,
     Column("id", Integer, primary_key=True),
     Column("seeded", Boolean, nullable=False),
 )

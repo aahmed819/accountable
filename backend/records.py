@@ -17,7 +17,11 @@ def field_error(field, message):
 
 def get_record(connection, table, record_id, label):
     if 0 < record_id <= MAX_RECORD_ID:
-        row = connection.execute(select(table).where(table.c.id == record_id)).mappings().one_or_none()
+        row = (
+            connection.execute(select(table).where(table.c.id == record_id))
+            .mappings()
+            .one_or_none()
+        )
         if row is not None:
             return dict(row)
     raise RecordError("not_found", f"{label} no longer exists.", status=404)

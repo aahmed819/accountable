@@ -19,6 +19,8 @@ Update `docs/STATUS.md` when you finish a piece of work.
 
 ## Testing
 
-Run `npm test` from the repo root before calling a change complete. It runs the frontend Vitest suite, the backend pytest suite through `uv`, and the Playwright end-to-end suite. The command exits with a failure status if any suite fails. Playwright starts its own app services and uses a temporary database for each test.
+Run `npm run check` from the repo root before calling a change complete. It checks formatting, lint, complexity, types, secrets, and `npm test`. Use `npm run check:quick` for the same checks with unit tests only. Use `npm run format` to apply the frontend and backend formatters.
+
+`npm test` runs Vitest, pytest through `uv`, and Playwright end-to-end tests. The unit suites enforce 80% coverage. Playwright starts its own app services and uses a temporary database for each test.
 
 Use the browser and cache options in [the testing notes](docs/STATUS.md#tests-and-acceptance) if the local sandbox blocks the default test run.

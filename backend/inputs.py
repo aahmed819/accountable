@@ -2,7 +2,14 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, StringConstraints, model_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 from pydantic_core import PydanticCustomError
 
 from backend.schema import MAX_RECORD_ID
@@ -14,9 +21,13 @@ RequiredText = Annotated[str, StringConstraints(strip_whitespace=True, min_lengt
 OptionalText = Annotated[str, StringConstraints(strip_whitespace=True)] | None
 RecordId = Annotated[int, Field(strict=True, gt=0, le=MAX_RECORD_ID)]
 MAX_SAFE_CENTS = 2**53 - 1
-Money = Annotated[Decimal, Field(ge=0, decimal_places=2, le=Decimal(MAX_SAFE_CENTS) / 100)]
+Money = Annotated[
+    Decimal, Field(ge=0, decimal_places=2, le=Decimal(MAX_SAFE_CENTS) / 100)
+]
 Probability = Annotated[int, Field(strict=True, ge=0, le=100)]
-EventTime = Annotated[AwareDatetime, AfterValidator(lambda value: value.astimezone(UTC))]
+EventTime = Annotated[
+    AwareDatetime, AfterValidator(lambda value: value.astimezone(UTC))
+]
 
 
 class OrganizationInput(BaseModel):
@@ -66,7 +77,9 @@ class NewActivityInput(ActivityInput):
     @model_validator(mode="after")
     def validate_owner(self):
         if (self.contact_id is None) == (self.deal_id is None):
-            raise PydanticCustomError("activity_owner", "Choose exactly one activity owner.")
+            raise PydanticCustomError(
+                "activity_owner", "Choose exactly one activity owner."
+            )
         return self
 
 

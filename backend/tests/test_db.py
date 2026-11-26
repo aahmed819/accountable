@@ -43,7 +43,10 @@ def test_write_transactions_reserve_the_lock_before_reads(client, database):
     try:
         with ThreadPoolExecutor(max_workers=1) as pool:
             with write_transaction(primary) as connection:
-                before = connection.scalar(select(func.count()).select_from(organizations))
+                before = connection.scalar(
+                    select(func.count()).select_from(organizations)
+                )
+                assert before is not None
                 later = pool.submit(count_organizations)
                 assert ready.wait(5)
                 assert not entered.wait(0.1)
@@ -58,7 +61,11 @@ def test_every_connection_rejects_orphan_foreign_keys(client):
     with engine.begin() as first, engine.begin() as second:
         for connection in (first, second):
             with pytest.raises(IntegrityError, match="FOREIGN KEY constraint failed"):
-                connection.execute(contacts.insert().values(name="Orphan", organization_id=999, status="Lead"))
+                connection.execute(
+                    contacts.insert().values(
+                        name="Orphan", organization_id=999, status="Lead"
+                    )
+                )
             connection.rollback()
 
 

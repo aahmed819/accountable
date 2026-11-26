@@ -8,7 +8,7 @@ Contributor instructions link to the coding standards, and the review policy che
 
 ## Developer setup
 
-Install Node.js 24 or newer, uv, and Google Chrome. Run these commands from the repo root.
+Install Node.js 24 or newer, uv, Git, Gitleaks, and Google Chrome. Run these commands from the repo root.
 
 ```sh
 uv sync --locked
@@ -35,8 +35,11 @@ The first start creates and seeds `.data/accountable.sqlite3`. Later starts pres
 
 ## Tests and acceptance
 
-- Run `npm test` from the repo root. It runs Vitest, pytest through uv, and Playwright Test in installed Google Chrome by default. It reports every failed suite and exits with status 1 if any suite fails. Vitest and Playwright reject focused tests. Playwright starts its own services and gives each test a temporary database. Python tests also use temporary databases.
+- Run `npm run check` from the repo root. It runs Prettier, ESLint, Ruff formatting and linting, `tsc`, `ty`, Gitleaks, and `npm test`. ESLint and Ruff cap per-function cyclomatic complexity at 15. Gitleaks scans Git history, staged changes, and tracked or unignored working files, so a Git-ignored local `.env` is allowed.
+- Run `npm run check:quick` for the same checks with unit tests only. Run `npm run format` to apply Prettier and Ruff formatting.
+- `npm test` runs Vitest, pytest through uv, and Playwright Test in installed Google Chrome by default. The unit suites enforce 80% coverage. Vitest checks statements, branches, functions, and lines individually. Python measures combined statement and branch coverage. Vitest and Playwright reject focused tests. Playwright starts its own services and gives each test a temporary database. Python tests also use temporary databases.
 - To use Playwright's Chromium, install it with `npx playwright install --only-shell chromium` and set `ACCOUNTABLE_TEST_BROWSER=chromium` when running `npm test`. In the restricted macOS environment, use `ACCOUNTABLE_TEST_BROWSER=chromium-single-process` to start a fresh single-process Chromium for each test. Set `UV_CACHE_DIR` and `ACCOUNTABLE_TEST_RESULTS_DIR` to writable directories if the default paths are blocked.
+- The repository checks passed with 39 Vitest tests, 51 pytest tests, and 6 Playwright tests in single-process Chromium. Frontend coverage reached 90.95% of statements, 88.12% of branches, 86.95% of functions, and 92.09% of lines. Backend coverage reached 95.94%. Both complexity checks accepted 15 and rejected 16. A Gitleaks trial accepted an ignored `.env` and rejected a synthetic token in unignored and staged files.
 - The documentation workflow change passed `npm test` with 29 Vitest tests, 51 pytest tests, and 6 Playwright tests in single-process Chromium.
 - Regression tests cover request hosts, overlapping pipeline actions, daylight-saving transitions, and oversized record IDs. A previous test run verified that the development database checksum matched before and after the run, and the production frontend built successfully in a temporary directory.
 - A startup check ran `npm run dev` with a fresh database and verified that Vite served the frontend and proxied seeded data for all five sections.

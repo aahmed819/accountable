@@ -8,8 +8,15 @@ interface Owner {
 }
 export type Recent = TimelineEvent & Owner
 export type Task = Activity & Owner & { follow_up_date: string; due_today: boolean }
-export interface Month { month: string; revenue_cents: Cents; count: number }
-export interface FunnelStep { stage: Stage; value_cents: Cents }
+export interface Month {
+  month: string
+  revenue_cents: Cents
+  count: number
+}
+export interface FunnelStep {
+  stage: Stage
+  value_cents: Cents
+}
 export interface DashboardData extends Totals {
   today: string
   stages: (Totals & { stage: Stage })[]
