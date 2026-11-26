@@ -27,9 +27,12 @@ jobs:
           printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
 
       - name: Scan for secrets
+        shell: bash
         run: |
-          gitleaks git --redact=100 --no-banner --ignore-gitleaks-allow --log-opts=--all .
-          gitleaks dir --redact=100 --no-banner --ignore-gitleaks-allow .
+          flags=(--redact=100 --no-banner --ignore-gitleaks-allow
+            --report-path=- --report-format=template --report-template=scripts/gitleaks-report.tmpl)
+          gitleaks git "${flags[@]}" --log-opts=--all .
+          gitleaks dir "${flags[@]}" .
 
       - uses: actions/setup-node@v7
         with:

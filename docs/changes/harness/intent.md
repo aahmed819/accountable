@@ -15,3 +15,7 @@ Format staged frontend and backend files before a commit, then check lint, types
 ## Continuous integration
 
 Run repository checks on every branch push. Scan for secrets before setting up the app dependencies, and make the Playwright report available when a check fails and a report was generated.
+
+## Harness improvement
+
+Use review findings, contributor corrections, and check failures to improve the harness at Deploy after review fixes and before the merge.

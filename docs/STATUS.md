@@ -6,6 +6,8 @@ Contributor instructions now start with the product specification and keep the i
 
 Contributor instructions link to the coding standards, and the review policy checks each change against them.
 
+The Deploy workflow includes a [harness improvement step](IMPROVE.md) after review fixes and before the merge.
+
 ## Developer setup
 
 Install Node.js 24 or newer, uv, Git, Gitleaks, and Google Chrome. Run these commands from the repo root.
@@ -44,6 +46,7 @@ The first start creates and seeds `.data/accountable.sqlite3`. Later starts pres
 
 - GitHub Actions runs the `check` job on every branch push. Gitleaks scans the full Git history and checkout before Node and uv setup. The job runs `npm run check` with the runner's Google Chrome and attaches the Playwright HTML report when the check fails and a report is available.
 - Run `npm run check` from the repo root. It runs Prettier, ESLint, Ruff formatting and linting, `tsc`, `ty`, Gitleaks, and `npm test`. ESLint and Ruff cap per-function cyclomatic complexity at 15. Gitleaks scans Git history, staged changes, and tracked or unignored working files, so a Git-ignored local `.env` is allowed.
+- Gitleaks prints the file path, line number, and detection rule for each match. History findings include the commit hash. The report omits the matched value.
 - Run `npm run check:quick` for the same checks with unit tests only. Run `npm run format` to apply Prettier and Ruff formatting.
 - `npm test` runs Vitest, pytest through uv, and Playwright Test in installed Google Chrome by default. The unit suites enforce 80% coverage. Vitest checks statements, branches, functions, and lines individually. Python measures combined statement and branch coverage. Vitest and Playwright reject focused tests. Playwright starts its own services and gives each test a temporary database. Python tests also use temporary databases.
 - To use Playwright's Chromium, install it with `npx playwright install --only-shell chromium` and set `ACCOUNTABLE_TEST_BROWSER=chromium` when running `npm test`. In the restricted macOS environment, use `ACCOUNTABLE_TEST_BROWSER=chromium-single-process` to start a fresh single-process Chromium for each test. Set `UV_CACHE_DIR` and `ACCOUNTABLE_TEST_RESULTS_DIR` to writable directories if the default paths are blocked.

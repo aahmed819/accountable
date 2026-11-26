@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { runTasks } from './run-tasks.mjs'
 
 if (spawnSync('gitleaks', ['version'], { stdio: 'ignore' }).error?.code === 'ENOENT') {
@@ -25,11 +25,19 @@ try {
     copyFileSync(path, target)
   }
 
-  const flags = ['--redact=100', '--no-banner', '--no-color', '--ignore-gitleaks-allow']
+  const flags = [
+    '--redact=100', '--no-banner', '--no-color', '--ignore-gitleaks-allow',
+    '--report-path=-', '--report-format=template', '--report-template', resolve('scripts/gitleaks-report.tmpl'),
+  ]
+  // Keep report paths relative to the repo and resolve config paths before changing directory.
+  const workingTreeFlags = ['--gitleaks-ignore-path', process.cwd()]
+  if (process.env.GITLEAKS_CONFIG) {
+    workingTreeFlags.push('--config', resolve(process.env.GITLEAKS_CONFIG))
+  }
   runTasks([
     ['Git history', 'gitleaks', ['git', ...flags, '--log-opts=--all', '.']],
     ['Staged changes', 'gitleaks', ['git', ...flags, '--pre-commit', '--staged', '.']],
-    ['Working tree', 'gitleaks', ['dir', ...flags, snapshot]],
+    ['Working tree', 'gitleaks', ['dir', ...flags, ...workingTreeFlags, '.'], { cwd: snapshot }],
   ], 'secret scans')
 } finally {
   rmSync(snapshot, { recursive: true, force: true })

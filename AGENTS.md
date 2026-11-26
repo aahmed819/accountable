@@ -14,6 +14,7 @@ Keep each change’s documents in `docs/changes/<branch-name>/` with an `intent.
 - Follow the coding guidelines in [docs/STANDARDS.md](docs/STANDARDS.md).
 - [docs/STATUS.md](docs/STATUS.md) records progress and developer setup.
 - [docs/REVIEW.md](docs/REVIEW.md) defines the review policy.
+- At Deploy, follow [docs/IMPROVE.md](docs/IMPROVE.md) after the review fixes and before the merge.
 
 Update `docs/STATUS.md` when you finish a piece of work.
 

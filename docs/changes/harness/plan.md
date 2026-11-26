@@ -24,3 +24,9 @@
 1. Add one GitHub Actions job that scans the full checkout with Gitleaks before setting up Node and uv.
 2. Run the full repository check using the runner's Google Chrome. Generate an HTML report in CI and upload it on failure when available.
 3. Validate the workflow and run the repository checks locally.
+
+## Harness improvement
+
+1. Add the supplied instructions verbatim to `docs/IMPROVE.md`.
+2. Link to the instructions from `AGENTS.md` at Deploy after review fixes and before the merge.
+3. Update `docs/STATUS.md` and run the full repository check.
