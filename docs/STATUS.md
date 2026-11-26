@@ -1,6 +1,8 @@
-# Accountable MVP status
+# Accountable status
 
-The local CRM implements the five sections in the [MVP specification](spec.md) and the [Stage View design](mockups/chosen-design.html). Organizations, contacts, deals, activities, and follow-ups persist in SQLite. The pipeline supports drag and drop and keyboard moves, and the dashboard shows upcoming work, open pipeline totals, monthly wins, and the sales funnel.
+The local CRM implements the five sections in the [product specification](spec.md). Organizations, contacts, deals, activities, and follow-ups persist in SQLite. The pipeline supports drag and drop and keyboard moves, and the dashboard shows upcoming work, open pipeline totals, monthly wins, and the sales funnel.
+
+Contributor instructions now start with the product specification and keep the intent and plan for each change in its branch folder. The review policy includes a check for code the specification does not describe.
 
 ## Developer setup
 
@@ -27,13 +29,14 @@ The first start creates and seeds `.data/accountable.sqlite3`. Later starts pres
 - **Fixed.** The pipeline disables Add deal while a move is saving, so the move response cannot hide a deal added through the header.
 - **Fixed.** The activity form flags local times skipped by daylight saving and preserves the original timestamp when editing a saved activity without changing its time.
 - **Fixed.** Record IDs outside SQLite's range return a missing-record response on record URLs and a field error on form submissions.
-- **Pending acceptance.** A salesperson who normally uses Excel keeps representative live records current in Accountable during a normal workday, then uses the dashboard to give a sales update. Remove the samples before entering trial records so the dashboard reflects the day's work.
+- **Pending acceptance.** A salesperson who normally uses Excel keeps representative live records current in Accountable during a normal workday, then starts from the dashboard to identify active organizations and contacts, open deals and their stages, the latest activity for a customer, and upcoming follow-ups. Compare the update with the starting records and that day’s activity. Remove the samples before entering trial records so the dashboard reflects the day’s work.
 
 ## Tests and acceptance
 
 - Run `npm test` from the repo root. It runs Vitest, pytest through uv, and Playwright Test in installed Google Chrome by default. It reports every failed suite and exits with status 1 if any suite fails. Vitest and Playwright reject focused tests. Playwright starts its own services and gives each test a temporary database. Python tests also use temporary databases.
 - To use Playwright's Chromium, install it with `npx playwright install --only-shell chromium` and set `ACCOUNTABLE_TEST_BROWSER=chromium` when running `npm test`. In the restricted macOS environment, use `ACCOUNTABLE_TEST_BROWSER=chromium-single-process` to start a fresh single-process Chromium for each test. Set `UV_CACHE_DIR` and `ACCOUNTABLE_TEST_RESULTS_DIR` to writable directories if the default paths are blocked.
-- The latest `npm test` run in Codex passed 29 Vitest tests, 51 pytest tests, and 6 Playwright tests in single-process Chromium. Regression tests cover request hosts, overlapping pipeline actions, daylight-saving transitions, and oversized record IDs. The development database checksum matched before and after the run. The production frontend built successfully in a temporary directory.
+- The documentation workflow change passed `npm test` with 29 Vitest tests, 51 pytest tests, and 6 Playwright tests in single-process Chromium.
+- Regression tests cover request hosts, overlapping pipeline actions, daylight-saving transitions, and oversized record IDs. A previous test run verified that the development database checksum matched before and after the run, and the production frontend built successfully in a temporary directory.
 - A startup check ran `npm run dev` with a fresh database and verified that Vite served the frontend and proxied seeded data for all five sections.
 - A Playwright visual review aligned the live dashboard and pipeline with the Stage View mockup. The pipeline uses a header-level Add deal action, compact totals and cards, and aligned column actions. The dashboard uses linked stage tiles, current-month chart highlights, and chronological activity columns. Captures at 1600, 1280, and 390 pixels confirmed that narrow layouts scroll within the board and keep the Lost column reachable by keyboard.
 - A manual Chrome walkthrough covered all five sections at desktop and 1280-pixel widths. It verified record search, chart values, visible keyboard focus, horizontal board scrolling, a keyboard pipeline move, and a note and completed follow-up that persisted after restart. Added field names to the table search and status controls after Chrome flagged them. The recheck showed zero page errors or issues.

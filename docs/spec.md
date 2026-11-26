@@ -1,119 +1,118 @@
-# Accountable MVP specification
+# Accountable product specification
 
-## Concerns
+## Problem and scope
 
-- **Sample records and real records share one dashboard.** If a USD 15,000 sample deal and a USD 5,000 real deal are both open, the dashboard shows a USD 20,000 open pipeline. Sample follow-ups would appear alongside real ones too. Remove the sample records before entering real records for the workday trial so it measures the salesperson's actual work.
-- **The funnel depends on recorded history.** A deal added directly in Proposal counts toward Proposal. It counts toward earlier stages only if it actually enters them. Stage totals can therefore increase between steps, and the display must make that interpretation clear.
-- **Deleting a deal changes past sales figures.** The dashboard derives its history from saved records. Deleting a won deal removes its value from its close month, so the confirmation must explain that effect.
+Small businesses that cannot afford a CRM often track customers and sales in Excel. When spreadsheets fall out of date and updates stay in people’s heads, it becomes difficult to tell which companies and contacts the business is working with, where deals stand, what happened most recently, and who needs a follow-up.
 
-## User and scope
+Accountable is a local sales CRM for one salesperson at a small business. The salesperson enters the records they want to carry over by hand and starts each sales review on the dashboard. From there they can see the pipeline and upcoming work, open the relevant record for context, and log the outcome. Changes survive browser refreshes and app restarts.
 
-Accountable is a local sales CRM for one salesperson at a small business that tracks sales in Excel today. The salesperson manually enters the records they want to carry over. The dashboard is their starting point for a sales update or for deciding who to follow up with. Every record can be maintained in the app and survives a page refresh and an app restart.
+The app runs in a browser in light mode, with a desktop and laptop layout that adapts to narrower windows. It uses US dollars and a fixed six-stage pipeline. The five sections are Dashboard, Organizations, Contacts, Deals, and Pipeline.
 
-The MVP has five sections: Dashboard, Organizations, Contacts, Deals, and Pipeline. It runs on a desktop or laptop in light mode and uses US dollars. Central hosting, shared team access, sign-in, dark mode, a phone layout, AI, integrations, other currencies, additional reports, tags, custom fields, configurable stages, and data import or export are outside MVP scope. See [MVP intent](intent.md).
+## Navigation and record controls
 
-## Requirements and screen design
+- The persistent sidebar links to all five sections and highlights the active section. The root URL opens Dashboard. Organizations, contacts, and deals have stable detail URLs that can be opened from tables, the dashboard, the board, and related records.
+- Record tables default to name in ascending order. Each table has labeled case-insensitive search, sortable data columns with a visible sort direction, an Add action, and Edit and Delete actions on each row. Record names link to their detail pages. The Contacts status filter works alongside search. Table controls remain visible when there are no records or no matches, and the empty message distinguishes those cases.
+- Detail pages offer Edit, Delete, and a link back to the table. Deleting from a detail page returns to its table. A stale record link shows a missing-record message and a link back to the corresponding table.
+- Forms show validation beside the affected fields or an error near the action, and keep entered values when saving fails. Deletion dialogs name the record and explain the effects on linked data before confirmation.
 
-### Navigation and shared record controls
+## Dashboard
 
-- Use a persistent left sidebar with links to all five sections and a visible active section. The root URL opens the Dashboard. Give each organization, contact, and deal a stable URL so links from the dashboard, board, and related records open the specific record.
-- Each record table has a labeled search box, sortable column headings with a visible sort direction, an Add action, and Edit and Delete actions on every row. Record names link to their detail pages. Search is case-insensitive, matches the fields listed below, and combines with the contact status filter. Keep column headings and table controls available in empty states, and distinguish an empty table from a search with no matches.
-- Show validation beside the relevant form fields. Confirm deletions with the record name and any effects on linked records. If a write fails, preserve the form input or restore the board to its last saved order and show the error near the action.
+The Dashboard shows today’s date and opens with pipeline totals and links to Pipeline. Overdue follow-ups and late open deals sit together immediately below the totals, followed by sales visuals, upcoming follow-ups, and recent activity.
 
-### Dashboard
-
-Place the open pipeline and expected revenue totals in the header area, followed by a two-panel action area with overdue follow-ups first and late open deals next. Use the rest of the page for upcoming follow-ups, recent activity, and the three sales visuals. Keep the action area's row labels and dates readable at laptop widths.
-
-| Area | Content and behavior |
+| Area | What it shows |
 | --- | --- |
-| Open pipeline | Show the sum of open deal values and the sum of their probability-weighted values. Link to the Pipeline. |
-| Overdue follow-ups | Show incomplete follow-ups due before today, oldest due date first. Each row shows the due date, what the follow-up concerns, and a link to its contact or deal. |
-| Late open deals | Show open deals with an expected close date before today, earliest expected close date first. Show stage, value, and expected close date with a record link. |
-| Upcoming follow-ups | Show incomplete follow-ups due today or later, nearest due date first. Label items due today and provide the same record links. |
-| Recent activity | Show the ten latest notes, calls, emails, and stage moves together, newest first. Each entry shows when it happened and links to its record. |
-| Revenue won | Use a line chart of total won deal value by close month, for the current month and the preceding five calendar months. Show zero for months without wins. |
-| Deals won | Use a bar chart of the number of won deals in those same months. |
-| Sales funnel | Use labeled horizontal stage bars for New, Qualified, Proposal, Negotiation, and Won. Sum the current value of each existing deal once for every displayed stage it has entered, including its initial stage. Deals that end up Lost still contribute to stages they entered. Lost is a terminal outcome outside the funnel steps. Show dollar amounts and label the measure as value of deals that entered each stage. |
+| Pipeline totals | Number and value of open deals and their probability-weighted expected revenue. The four open-stage tiles show each stage’s deal count and open value and link to Pipeline. |
+| Overdue follow-ups | Incomplete follow-ups due before today, earliest due date first. Each row shows the activity description, owning contact or deal, and due date, with a link to the owner and a Mark done action. |
+| Late open deals | Open deals with an expected close date before today, earliest expected close date first. Each row shows the deal and organization, stage, value, and expected close date, with a link to the deal. |
+| Upcoming follow-ups | Incomplete follow-ups due today or later, earliest due date first, with the same record links and actions. Items due today are labeled Due today. |
+| Recent activity | The ten latest notes, calls, emails, and deal stage moves together, newest first. Each entry shows its description, record link, and local occurrence time. |
+| Revenue won | A line with a shaded area shows the sum of won deal values by actual close month, with the current month’s total called out. |
+| Deals won | A bar chart shows the count of won deals by actual close month, with the six-month count and current-month bar called out. |
+| Sales funnel | Labeled horizontal bars show the current value of deals that have entered each of New, Qualified, Proposal, Negotiation, and Won. |
 
-Count monthly wins only for deals currently in Won, using their actual close dates. Reopening a won deal removes it from those figures. Mark follow-ups done from the dashboard or the record timeline. Refresh affected lists, charts, and totals on a successful change. When a list is empty, use a direct message such as “No overdue follow-ups.”
+Both monthly charts cover the current month and the preceding five calendar months and show zero for months without wins. They count deals currently in Won. Reopening or deleting a won deal removes its contribution from its close month. Each chart provides an expandable list of exact monthly values.
 
-### Organizations, Contacts, and Deals
+The funnel counts each existing deal once in every displayed stage it has entered, including its starting stage. A deal can start at any stage or skip stages, so totals can increase between steps. Lost deals still contribute to displayed stages they entered. Editing a deal’s value changes its contribution across all those stages, and deleting it removes its contribution entirely.
 
-| Section | Table and search | Detail and actions |
+Empty activity and action lists explain that there are no items. Marking a follow-up done refreshes the dashboard, and calculations reflect saved changes when the dashboard is loaded. All saved records, including sample records, contribute to dashboard figures.
+
+## Organizations, contacts, and deals
+
+| Section | Table and search | Detail |
 | --- | --- | --- |
-| Organizations | Show name, website, and industry. Search those three fields. | Show all organization fields and link to its contacts and deals. For an organization with linked records, explain that they must be reassigned or removed before deletion. |
-| Contacts | Show name, organization, status, email, phone, and job title. Search those fields and filter by All, Lead, Qualified, or Customer. | Show all contact fields, link to the organization and deals for which this is the main contact, and provide a newest-first timeline with activity actions. |
-| Deals | Show name, organization, main contact, stage, value, probability, and the relevant close date. Search by name, organization, main contact, or stage. Mark late open deals with a text label. | Show all deal fields and link to its organization and main contact when assigned. Provide a newest-first timeline with activity actions and stage history. |
+| Organizations | Shows and searches name, website, and industry. | Shows the name, website, industry, and notes, with links to its contacts and deals. HTTP and HTTPS website URLs are clickable. Other website values appear as text. |
+| Contacts | Shows and searches name, organization, status, email, phone, and job title. Filters by All, Lead, Qualified, or Customer. | Shows the contact’s fields, links to its organization and deals where it is the main contact, and displays its timeline. |
+| Deals | Shows name, organization, main contact, stage, USD value, probability, and close date. Searches name, organization, main contact, and stage. Open deals past their expected close date are labeled Late. | Shows the deal’s fields, including expected and actual close dates, links to its organization and main contact when assigned, and displays its timeline. |
 
-Contact and deal timelines show activities logged directly on the record. A contact's related deal links give access to those deals' histories. Users can log, edit, and delete notes, calls, and emails. The activity form defaults the occurrence time to now and accepts an optional follow-up date. Completing a follow-up removes it from dashboard task lists and leaves the activity in the timeline with a completed indicator. Removing the follow-up date also clears its completion state. System entries for deal stage changes are read-only.
+Each contact and deal belongs to one organization. A deal may have one main contact from its own organization. Changing a deal’s organization clears the selected main contact in the form and offers contacts from the new organization. Moving a contact to another organization requires clearing or reassigning incompatible main-contact links first. New contacts default to Lead.
 
-### Pipeline
+An organization can be deleted after its linked contacts and deals have been reassigned or removed. Deleting a contact clears its main-contact assignments and removes its directly logged activities and follow-ups. Deleting a deal removes its activities, follow-ups, and stage history. The confirmation for a won deal explains the effect on its close month’s sales figures.
 
-- Show six columns in stage order with the deal name, organization, USD value, probability, and relevant close date on each card. Open the deal from the card. Keep the late label visible on cards and use horizontal scrolling if needed to keep the columns legible.
-- Put Add deal in each column, preselect that stage, and append new deals to the end of the column. A drag can place a card before any card or at the end of any column, including an empty column. Same-column moves change only order. Moves between columns change stage, reset probability, and add a stage-history entry. Moving stages in the edit form follows the same rules and appends the card to the destination.
-- Show open value and expected revenue for the whole board and for each column. Won and Lost have zero open value and expected revenue. Update the board and figures on drop, and restore the saved board if the change fails. Provide a keyboard-operated way to move a card between stages and place it within a column.
+### Activities and follow-ups
 
-## Data and business rules
+Contact and deal timelines show activities logged directly on the record, newest first. Related deal links on a contact provide access to those deals’ timelines. The deal timeline also shows read-only stage history, from the initial “Added in …” entry to each subsequent “Moved from … to …” entry. Subsequent stage moves also appear in recent activity.
 
-| Record | Required data | Optional data |
+Log, edit, or delete a note, call, or email from the timeline. An activity has a description, an occurrence timestamp that defaults to now when logged, and an optional follow-up date. Deletion requires confirmation and removes any associated follow-up. Marking a follow-up done from the timeline or dashboard removes it from the task lists and leaves the activity in its timeline with a Completed label. Removing a follow-up date clears its completion state.
+
+## Pipeline and deal rules
+
+| Stage | Default close probability | Group |
+| --- | ---: | --- |
+| New | 5% | Open |
+| Qualified | 15% | Open |
+| Proposal | 35% | Open |
+| Negotiation | 75% | Open |
+| Won | 100% | Closed |
+| Lost | 0% | Closed |
+
+- The board shows one column per stage, grouped into Open stages and Closed stages in the order above. Cards link to the deal and show its organization, value, probability, and relevant close date, with a Late label where applicable. The board scrolls horizontally and long columns scroll vertically.
+- The board header shows total open value, expected revenue, and open deal count. Every column shows its card count, open value, and expected revenue. Won and Lost display zero open value and expected revenue. Expected revenue is calculated per open deal by multiplying its value in cents by its probability, rounding to the nearest cent with halves rounded up, then summing those cents.
+- The board-level Add deal action starts in New. Each column also has an Add deal action that starts in that stage. A new deal is appended to its selected stage and uses that stage’s default probability or the value entered in the form.
+- Drag a card by its move handle and drop it on a card to insert it before that card, or on open column space to append, including in an empty column. The same handle opens a keyboard-accessible Move deal dialog with destination stage and position choices. Outside-column drops cancel the move.
+- A same-stage move only changes the saved order. A move to a different stage resets the close probability to the destination default and adds one stage-history entry. Changing stage in the edit form appends the deal to the destination and applies the same rules. Subsequent edits in the same stage can override the default.
+- On a board move, the cards and totals update immediately and the saved response confirms the order and figures. If the move fails, the board restores its last saved state and shows an error. Add and move controls are disabled while a move is saving.
+- New deals’ expected close date defaults to today. Open deals display their expected close date on their card and in the table and become late the day after that date. Entering Won or Lost sets the actual close date to today unless the deal form supplies another date. Closed deals retain the expected date and use the actual date on the card and in the table. Reopening clears the actual date.
+
+## Data and local API
+
+| Record | Required stored data | Additional data |
 | --- | --- | --- |
 | Organization | ID, name | Website, industry, notes |
-| Contact | ID, name, organization ID, status | Email, phone, job title |
-| Deal | ID, name, organization ID, stage, value in USD cents, probability as a whole percent, expected close date, position within the stage, actual close date when Won or Lost | Main contact ID |
-| Activity | ID, type (`note`, `call`, or `email`), description, occurrence timestamp, exactly one owner (contact or deal) | Follow-up due date, completion timestamp when done |
+| Contact | ID, name, organization, status | Email, phone, job title |
+| Deal | ID, name, organization, stage, value in USD cents, probability, expected close date, position within the stage | Main contact, actual close date required in Won or Lost |
+| Activity | ID, type, description, occurrence timestamp, exactly one owner (contact or deal) | Follow-up due date, completion timestamp when done |
+| Stage history entry | ID, deal, destination stage, occurrence timestamp | Previous stage for moves after creation |
 
-- Trim names and descriptions and reject blank required fields. Contact status is Lead, Qualified, or Customer. Deal value is nonnegative with up to two decimal places. Probability is an integer from 0 to 100. Dates use the local calendar for sales and follow-up deadlines. Store event timestamps in UTC and display them in local time. A deal due today is still on time.
-- A contact belongs to one organization. A deal belongs to one organization and may have one main contact from that organization. If a deal changes organization, any existing incompatible main contact must be cleared or replaced in the same edit. Moving a contact to a different organization requires clearing or reassigning any incompatible main-contact links first.
-- Block organization deletion while it has contacts or deals. Deleting a contact clears its main-contact links and deletes its directly logged activities and follow-ups. Deleting a deal deletes its activities, follow-ups, and stage history. Explain those effects before confirmation. A deleted deal is removed from the dashboard, including historical figures and the funnel.
-- Use these default stage probabilities. A new deal starts with its stage default unless the user enters a probability. A move to a different stage always uses the destination default. A subsequent edit within that stage may override it, and a reorder preserves it.
+Names and activity descriptions are trimmed and must contain text. Deal values are nonnegative, have up to two decimal places, and fit within JavaScript’s safe integer range in cents. Probabilities are whole percentages from 0 to 100. Money labels use USD with two decimal places. Large reporting totals use decimal strings in the API so the displayed amounts preserve every cent.
 
-  | Stage | Default probability | Open |
-  | --- | ---: | --- |
-  | New | 5% | Yes |
-  | Qualified | 15% | Yes |
-  | Proposal | 35% | Yes |
-  | Negotiation | 75% | Yes |
-  | Won | 100% | No |
-  | Lost | 0% | No |
+Close dates and follow-up dates are calendar dates. Event timestamps are stored in UTC and shown in local time. The activity editor preserves the saved timestamp when its displayed time is left unchanged and flags local times skipped when clocks change.
 
-- When a deal enters Won or Lost, set its actual close date to today by default. An explicit actual close date may be entered in the deal form. Reopening clears the actual date and restores the expected date to the primary display. Preserve the expected date while a deal is closed.
-- Expected revenue sums the weighted USD value of each open deal. Calculate each deal's value in cents times its probability divided by 100, round to the nearest cent with halves rounded up, then sum those cents so the column figures add up to the board total. Display amounts as USD throughout the app, for example `USD 12,500.00`.
-- Store deal stage history as system events recording deal ID, prior stage, new stage, and occurrence time. Record the initial stage with the deal at creation so it counts in the funnel. Each subsequent stage change writes exactly one “Moved from … to …” event for the timeline and recent activity. A reorder writes no event.
+The backend owns persistence, validation, and dashboard and board calculations. The browser searches, filters, and sorts record tables. SQLite foreign keys enforce references and deletion effects. SQLAlchemy Core manages the schema and queries. Multi-record writes such as stage moves, linked deletions, and sample resets are transactional.
 
-## Technical design
-
-- In development, run the React and TypeScript frontend in `frontend/` through Vite and the Python 3.12 FastAPI backend in `backend/` through `uv`. Bind both to loopback and have the frontend call the local JSON API through Vite's development proxy. Use established libraries for tables, charts, and sortable drag and drop. See [technical stack](TECH_STACK.md).
-- Use SQLAlchemy Core for SQLite schema and queries. Enable foreign keys, enforce uniqueness of record IDs and valid enums and ranges, and check the deal and main contact relationship on writes. Use transactions for writes that span records, including board moves, linked deletions, and stage changes with history. Store position within each stage and update affected positions in the same transaction as the move.
-- Keep the persistent SQLite file at a stable project-relative location outside source control. Seed the data on initial database creation and retain it on startup thereafter, including if all business records have been removed. Use a separate test database.
-- The backend owns persistence, validation, and dashboard and pipeline calculations. The record tables can search, sort, and filter the local dataset in the browser. Return structured field and relationship errors the UI can display, plus a clear missing-record response for stale links.
-
-| API area | Contract |
+| API paths | Behavior |
 | --- | --- |
-| `/api/organizations`, `/api/contacts`, `/api/deals` | List and create records. Individual record URLs support detail, update, and delete. Details include linked record summaries where relevant. |
-| `/api/contacts/{id}/timeline`, `/api/deals/{id}/timeline` | Return the owning record's timeline with newest events first. |
-| `/api/activities` | Create with one owner. Individual activity URLs support editing, deleting, and updating follow-up completion. |
-| `/api/pipeline` and `/api/deals/{id}/move` | Read ordered columns and totals. Move an existing deal using a destination stage and the ID of the next card, or a null next-card ID to append. Validate that a supplied next card is in the destination. |
-| `/api/dashboard` | Read totals, task lists, recent activity, monthly wins and revenue, and funnel stage values. |
+| `/api/health` | Checks whether the API is serving requests. |
+| `/api/organizations`, `/api/contacts`, `/api/deals` | List and create records. Individual record paths support detail, update, and delete. Detail includes related records where applicable. |
+| `/api/contacts/{id}/timeline`, `/api/deals/{id}/timeline` | Return the record’s timeline, newest first. |
+| `/api/activities`, `/api/activities/{id}`, `/api/activities/{id}/completion` | Create an activity with one owner, edit or delete it, and set or clear follow-up completion. The browser offers Mark done. |
+| `/api/pipeline`, `/api/deals/{id}/move` | Read the board or move a deal using a destination stage and a next-card ID from that stage, with a null ID to append. A successful move returns the updated board. |
+| `/api/dashboard` | Returns the local date, pipeline totals, follow-up lists, late deals, recent activity, monthly wins and revenue, and funnel values. |
 
-### Local setup and sample data
+API errors include field or relationship details where applicable, and missing records return a 404. The development API binds to loopback and accepts `localhost` and `127.0.0.1` as request hosts.
 
-- **Local launch.** `npm run dev` starts both services from the repo root after the developer installs the project tools and dependencies. Document setup and the local browser URL in `docs/STATUS.md`.
-- **Reset.** `npm run seed` replaces the local database with sample data. Explain what will be replaced, request confirmation, and perform the reset atomically. Seed dates relative to the day the dataset is created or reset.
-- Seed fictional organizations from several industries, contacts in all statuses, and deals in every stage. Include wins and losses over several months, open deals expected to close in future months, late deals, recent notes, calls and emails, stage history, and both upcoming and overdue follow-ups. Give linked records enough context for someone to try the full dashboard workflow immediately.
+## Local operation and sample data
 
-## Brand and accessibility
+- `npm run dev` starts the React and TypeScript frontend through Vite and the Python 3.12 FastAPI backend through uv. The frontend at `http://127.0.0.1:5173` proxies JSON API requests to the backend at `127.0.0.1:8000` by default. See the [technical stack](TECH_STACK.md) and [developer setup](STATUS.md#developer-setup).
+- The default database is `.data/accountable.sqlite3`. The first launch seeds the database, and each later launch preserves its contents, including a database where all business records have been deleted.
+- Samples include fictional organizations from several industries, contacts in all statuses, deals in every stage, wins and losses across recent months, late and future close dates, notes, calls, emails, stage history, and overdue and upcoming follow-ups.
+- `npm run seed` names the database and records it will replace and requires typing `RESET` before replacing them in one transaction. Sample dates are relative to the day of creation or reset.
 
-- Use Instrument Sans for headings and body, JetBrains Mono for values and identifiers, and Instrument Serif for accent copy when the copy serves a purpose. Serve these fonts locally.
-- Use `#F0F4F5` for the page and white for rounded, borderless panels and cards. Use Midnight `#073B4C` for text and avoid one-edge panel borders, page-top rules, and prominent gradients.
-- Follow the brand color order for adjacent chart series and funnel steps. Use Sea Green `#06D6A0`, Marigold `#FFC145`, and Coral `#F78C6B` with Midnight text. Add Cerulean `#118AB2` for information and Raspberry `#EF476F` for alerts. Use darker tones where needed for readable small text or for white text over filled status labels.
-- Use plain business English and short labels. Pair status colors with words, show keyboard focus, and make chart values readable in labels, tooltips reachable by keyboard, or text summaries. Use visual hierarchy and spacing to make overdue work, late deals, and sales totals easy to locate. See the [Accountable brand skill](../.agents/skills/brand/SKILL.md).
+## Visual design and accessibility
 
-## Acceptance and verification
+The light theme uses a pale blue-gray page, white rounded panels, and Midnight text. Stage colors and alert colors are paired with text. Instrument Sans, JetBrains Mono, and Material Symbols are served locally.
 
-1. **Start and reset.** Follow the documented developer setup and run `npm run dev`. Open the dashboard at the local URL and verify that every screen has sample data. Verify that restarting preserves changes and `npm run seed` restores the samples after confirmation.
-2. **Manage records.** Add, search, sort, edit, and delete organizations, contacts, and deals. Filter contacts by status and follow links between records. Verify confirmation, blocked organization deletion, the stated effects of contact and deal deletion, and persistence after refresh and restart.
-3. **Work the pipeline.** Add a deal to a selected stage, override its probability, reorder it within a stage, and drop it between cards in another stage. Verify exact placement after refresh, reset probability on stage change, one new timeline entry, updated board and column figures, and late labels on both cards and table rows.
-4. **Use the dashboard and timelines.** Identify overdue follow-ups and late deals at a glance. Open the related records and verify newest-first history. Log, edit, and delete activities, complete a follow-up, and move a deal to Won. Check that the dashboard updates and that monthly wins, revenue, pipeline totals, and funnel values agree with known records. Check the three visuals and brand on a laptop or desktop screen.
-5. **Complete a browser walkthrough.** In a real browser, start from an overdue follow-up, read the linked history, log an update, mark the follow-up done, and move a deal to its next stage. Restart and resume from the saved state. Exercise all five sections and the actions above, inspect each screen by eye, and check that the browser console has no errors.
-6. **Pass the automated tests.** `npm test` runs Vitest frontend tests, pytest backend tests via `uv`, and Playwright Test end-to-end tests in installed Google Chrome. Cover validation, date and calculation boundaries, linked deletion, saved board order, and the main browser workflow. The suite starts the app it needs and leaves the user's database intact.
-7. **Validate the original problem.** During a normal workday, a salesperson who usually works in Excel keeps a representative set of live sales records current in Accountable. At day's end, they start on the dashboard and use Accountable alone to identify the organizations and contacts they are working with, the open deals and their stages, the most recent activity for a selected customer, and the next follow-ups. Check their answers against the starting records and the sales activity from that day.
+At narrow widths, the sidebar shows icons with accessible names and the dashboard panels stack. Wide tables and the board scroll within their own regions. The interface includes a skip link, visible keyboard focus, labeled inputs and actions, a keyboard-accessible board move dialog, and text values for the sales charts.
+
+## Verification
+
+`npm test` runs frontend Vitest tests, backend pytest tests through uv, and Playwright browser tests. Tests use separate databases. The [tests and acceptance notes](STATUS.md#tests-and-acceptance) record completed verification and the status of the workday trial.
