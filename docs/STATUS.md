@@ -20,6 +20,13 @@ Open `http://127.0.0.1:5173`. Vite forwards API requests to FastAPI at `127.0.0.
 
 The first start creates and seeds `.data/accountable.sqlite3`. Later starts preserve the saved records, including an intentionally empty database. To replace all development records with samples, run `npm run seed` and type `RESET` when prompted.
 
+## Git and Codex hooks
+
+- After `npm ci`, run `npm exec --offline -- lefthook install` if the Git hook was not installed automatically. Pre-commit formats and restages changed frontend and backend files, then runs lint, type checks, and Gitleaks. The test suites run through the check commands.
+- In a trusted Codex project, review and trust the project hooks with `/hooks` in the CLI or **Review hooks** in the desktop app. If the list is empty, open a fresh local Codex session from this checkout and look for Stop and PreToolUse. The Stop hook runs `npm run check:quick` and sends any failure back to Codex once for the current turn.
+- Edit the local `.env` by hand. The Codex tool hook denies shell commands that name protected environment files and file patches that target them. The permission profile also denies direct filesystem access to the root `.env`.
+- Git found and launched the installed pre-commit hook in the development checkout. A disposable clone verified staged formatting and restaging, preservation of a partially staged edit, and commit rejection for lint, type, and secret findings. Codex discovered both project hooks, and replayed events verified the Stop retry limit and protected-file decisions.
+
 ## Review findings
 
 - **Fixed.** Pipeline drops on the empty-column label and other open areas used to be ignored. The whole column now accepts a drop, with the targeted card taking precedence for exact placement.

@@ -7,3 +7,7 @@ This change covers documentation only.
 ## Repository checks
 
 Give contributors one command that checks formatting, lint, complexity, types, secrets, and tests with an 80% unit coverage floor. Provide a quick run for unit tests and a format command that rewrites frontend and backend files. Keep the existing rules and fix any issues they surface.
+
+## Hooks
+
+Format staged frontend and backend files before a commit, then check lint, types, and secrets. Give Codex one chance per turn to fix failures from the quick check. Protect local environment files from agent edits.

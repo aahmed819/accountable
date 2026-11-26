@@ -11,3 +11,10 @@
 2. Run both sets of checks and fix findings. Use targeted unit tests to cover missing behavior.
 3. Verify that the secret scan includes Git history, staged changes, and tracked or unignored working files.
 4. Run the full and quick checks and record the commands and results.
+
+## Hooks
+
+1. Install Lefthook and connect staged formatting to the existing lint, type, and secret checks.
+2. Configure Codex Stop and PreToolUse hooks and protect the root environment file in the permission profile.
+3. Exercise the Git hook in a disposable clone. Replay Codex hook events for success, blocked actions, and the one-retry limit.
+4. Run the full repository check and document how contributors activate the hooks.

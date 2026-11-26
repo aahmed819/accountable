@@ -1,0 +1,16 @@
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: format-frontend
+      root: frontend/
+      glob: 'frontend/**'
+      run: npm exec --offline -- prettier --write --ignore-unknown -- '{staged_files}'
+      stage_fixed: true
+    - name: format-backend
+      glob: 'backend/**/*.py'
+      run: uv run ruff format -- '{staged_files}'
+      stage_fixed: true
+    - name: lint-types-and-secrets
+      run: npm run check -- --pre-commit

@@ -25,6 +25,7 @@ glob_scan_max_depth = 3
 
 # Prevent access to sensitive environment files
 [permissions.accountable.filesystem.":workspace_roots"]
+".env" = "deny"
 "**/*.env" = "deny"
 "**/*.env.local" = "deny"
 "**/*.env.production" = "deny"

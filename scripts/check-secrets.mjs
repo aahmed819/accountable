@@ -1,8 +1,13 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFileSync, lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { runTasks } from './run-tasks.mjs'
+
+if (spawnSync('gitleaks', ['version'], { stdio: 'ignore' }).error?.code === 'ENOENT') {
+  console.error('Install Gitleaks and add it to PATH. On macOS, run brew install gitleaks.')
+  process.exit(1)
+}
 
 const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
   .toString().split('\0').filter(Boolean)
