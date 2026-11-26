@@ -18,3 +18,9 @@
 2. Configure Codex Stop and PreToolUse hooks and protect the root environment file in the permission profile.
 3. Exercise the Git hook in a disposable clone. Replay Codex hook events for success, blocked actions, and the one-retry limit.
 4. Run the full repository check and document how contributors activate the hooks.
+
+## Continuous integration
+
+1. Add one GitHub Actions job that scans the full checkout with Gitleaks before setting up Node and uv.
+2. Run the full repository check using the runner's Google Chrome. Generate an HTML report in CI and upload it on failure when available.
+3. Validate the workflow and run the repository checks locally.

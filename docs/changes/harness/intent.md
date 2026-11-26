@@ -11,3 +11,7 @@ Give contributors one command that checks formatting, lint, complexity, types, s
 ## Hooks
 
 Format staged frontend and backend files before a commit, then check lint, types, and secrets. Give Codex one chance per turn to fix failures from the quick check. Protect local environment files from agent edits.
+
+## Continuous integration
+
+Run repository checks on every branch push. Scan for secrets before setting up the app dependencies, and make the Playwright report available when a check fails and a report was generated.

@@ -9,6 +9,7 @@ export default defineConfig({
   testDir: './e2e',
   forbidOnly: true,
   outputDir: process.env.ACCOUNTABLE_TEST_RESULTS_DIR,
+  reporter: process.env.CI ? [['dot'], ['html', { open: 'never' }]] : 'list',
   workers: 1,
   use: {
     channel: browser === 'chromium' || singleProcess ? undefined : 'chrome',
