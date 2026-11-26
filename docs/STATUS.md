@@ -4,6 +4,8 @@ The local CRM implements the five sections in the [product specification](spec.m
 
 Contributor instructions now start with the product specification and keep the intent and plan for each change in its branch folder. The review policy includes a check for code the specification does not describe.
 
+Contributor instructions link to the coding standards, and the review policy checks each change against them.
+
 ## Developer setup
 
 Install Node.js 24 or newer, uv, and Google Chrome. Run these commands from the repo root.

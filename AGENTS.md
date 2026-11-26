@@ -11,6 +11,7 @@ Keep each change’s documents in `docs/changes/<branch-name>/` with an `intent.
 ## Where to find things
 
 - [docs/TECH_STACK.md](docs/TECH_STACK.md) describes the stack.
+- Follow the coding guidelines in [docs/STANDARDS.md](docs/STANDARDS.md).
 - [docs/STATUS.md](docs/STATUS.md) records progress and developer setup.
 - [docs/REVIEW.md](docs/REVIEW.md) defines the review policy.
 

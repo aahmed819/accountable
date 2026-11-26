@@ -11,6 +11,7 @@ Make a separate pass over every change for each of these:
 - **Matches the specification and plan.** Verify that the change fulfills `docs/spec.md` and the current branch’s `docs/changes/<branch-name>/plan.md` and stays within their scope.
 - **Spec coverage.** Flag any code that `docs/spec.md` does not describe.
 - **Adheres to AGENTS.md and TECH_STACK.md**
+- **Coding standards.** Check the change against [docs/STANDARDS.md](STANDARDS.md).
 
 ## Important
 
