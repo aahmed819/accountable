@@ -21,7 +21,6 @@
 }
 
 :root {
-  color-scheme: light;
   --midnight: #073b4c;
   --green: #06d6a0;
   --gold: #ffc145;
@@ -29,7 +28,6 @@
   --blue: #118ab2;
   --raspberry: #ef476f;
   --stage-neutral: #789299;
-  --page: #f0f4f5;
   --surface: #fff;
   --ink: var(--midnight);
   --muted: #45636d;
@@ -99,12 +97,9 @@
   --mono: 'JetBrains Mono', ui-monospace, monospace;
   font: 15px/1.42 var(--sans);
   color: var(--ink);
-  background: var(--page);
 }
 
 :root[data-theme='dark'] {
-  color-scheme: dark;
-  --page: #04232e;
   --surface: #000;
   --ink: #cdd8db;
   --muted: #9fb4ba;
@@ -255,6 +250,8 @@ h2 {
   flex-direction: column;
   width: var(--rail);
   padding: 29px 17px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
   background: var(--sidebar-surface);
 }
 .brand {
@@ -335,6 +332,18 @@ h2 {
   border-radius: 50%;
   background: currentColor;
   mask: radial-gradient(circle at 72% 26%, transparent 50%, currentColor 53%);
+}
+@media (forced-colors: active) {
+  .theme-toggle[aria-pressed] {
+    background: ButtonFace;
+  }
+  .theme-toggle[aria-pressed='true'] {
+    border: 1px solid ButtonText;
+  }
+  .theme-icon::before {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
 }
 .sidebar-footer {
   display: flex;

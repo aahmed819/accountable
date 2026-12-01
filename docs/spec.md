@@ -109,13 +109,13 @@ API errors include field or relationship details where applicable, and missing r
 
 ## Visual design and accessibility
 
-A keyboard-accessible toggle on every page switches between light and dark mode across all five sections. Light mode is the default. The app saves the selected mode per browser profile and restores it after a reload. The app’s appearance is independent of the device’s appearance setting. Charts, dialogs, and messages use the selected mode.
+A keyboard-accessible toggle on every page switches between light and dark mode across all five sections. Light mode is the default. The app saves the selected mode per browser profile. On reload, the browser applies that mode’s page background and color scheme before loading the app. The app’s appearance is independent of the device’s appearance setting. Charts, dialogs, and messages use the selected mode.
 
 Light mode uses a pale blue-gray page (`#F0F4F5`), white panels and cards, and Midnight (`#073B4C`) text. Dark mode uses a deep blue page (`#04232E`), black panels and cards, and Sea Mist (`#CDD8DB`) text. Panels and cards are rounded. Both modes draw their colors from one shared set of theme tokens. Dark mode text meets WCAG 2.2 Level AA contrast requirements. Stage and alert colors are paired with text. Instrument Sans, JetBrains Mono, and Material Symbols are served locally.
 
 Dark mode uses darker Cerulean (`#0F7EA2`) and Raspberry (`#D03E61`) fills behind white text. The original brand shades are available for chart marks and other accents.
 
-At narrow widths, the sidebar shows icons with accessible names and the dashboard panels stack. Wide tables and the board scroll within their own regions. The interface includes a skip link, visible keyboard focus, labeled inputs and actions, a keyboard-accessible board move dialog, and text values for the sales charts.
+At narrow widths, the sidebar shows icons with accessible names and the dashboard panels stack. The sidebar scrolls when the window is too short for its contents. The theme toggle stays visible in forced-colors mode in both sidebar layouts. Wide tables and the board scroll within their own regions. The interface includes a skip link, visible keyboard focus, labeled inputs and actions, a keyboard-accessible board move dialog, and text values for the sales charts.
 
 ## Verification
 

@@ -46,15 +46,58 @@ test('defaults to light, switches by keyboard, and remembers both modes across r
   await expect(heading).toHaveText('Northline Studio')
   await expectMode(page, 'dark')
 
-  await page.setViewportSize({ width: 700, height: 850 })
+  await page.setViewportSize({ width: 700, height: 320 })
   await navigation.getByRole('link', { name: 'Pipeline' }).focus()
   await page.keyboard.press('Tab')
   await expect(toggle).toBeFocused()
+  await expect(toggle).toBeInViewport({ ratio: 1 })
   await expect(toggle).toHaveCSS('outline-style', 'solid')
   await page.keyboard.press('Enter')
   await expectMode(page, 'light')
   await page.reload()
   await expectMode(page, 'light')
+})
+
+test('keeps the icon-only toggle visible in forced colors', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 850 })
+  await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: 'Dark mode' })
+  const icon = toggle.locator('.theme-icon')
+
+  async function expectVisibleCrescent() {
+    const colors = await icon.evaluate(element => {
+      const button = getComputedStyle(element.closest('button')!)
+      return {
+        crescent: getComputedStyle(element, '::before').backgroundColor,
+        text: button.color,
+        background: button.backgroundColor,
+      }
+    })
+    expect(colors.crescent).toBe(colors.text)
+    expect(colors.crescent).not.toBe(colors.background)
+  }
+
+  await expect(toggle.getByText('Dark mode')).toBeHidden()
+  await expectVisibleCrescent()
+  await expect(toggle).toHaveCSS('border-top-width', '0px')
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+  await expectVisibleCrescent()
+  await expect(toggle).toHaveCSS('border-top-style', 'solid')
+  await expect(toggle).toHaveCSS('border-top-width', '1px')
+})
+
+test('applies the saved dark palette before the app module loads on reload', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Dark mode' }).click()
+  await page.route('**/src/main.tsx', route => route.abort())
+  await page.reload()
+
+  await expect(page.locator('#root')).toBeEmpty()
+  const html = page.locator('html')
+  await expect(html).toHaveCSS('background-color', 'rgb(4, 35, 46)')
+  await expect(html).toHaveCSS('color-scheme', 'dark')
 })
 
 test('uses the dark palette for charts, dialogs, and field validation', async ({ page }) => {

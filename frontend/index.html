@@ -13,6 +13,17 @@
       }
       document.documentElement.dataset.theme = theme
     </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f0f4f5;
+        background: var(--page);
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --page: #04232e;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
