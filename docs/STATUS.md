@@ -70,3 +70,6 @@ The first start creates and seeds `.data/accountable.sqlite3`. Later starts pres
 - Add a new main contact for the selected organization directly from the Add Deal form.
 - Let users start dragging a pipeline card from anywhere on the card.
 - Keep the pipeline card’s original size and shape while dragging it.
+- Soften the Dashboard’s dark-mode Negotiation tile so it feels consistent with the other stage tiles.
+- Use more muted dark-mode fills for the Negotiation, Won, and Late badges in Deals while preserving accessible text contrast.
+- Tone down the dark-mode Negotiation and Won column headers in Pipeline while keeping the stages easy to distinguish.
