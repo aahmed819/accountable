@@ -8,7 +8,7 @@ Contributor instructions link to the coding standards, and the review policy che
 
 The Deploy workflow includes a [harness improvement step](IMPROVE.md) after review fixes and before the merge.
 
-Dark mode is available from the sidebar on every page, including the icon-only layout. The browser restores the saved preference before React renders, and the selected mode applies to charts, dialogs, messages, and native controls. [Dark mode specification](spec.md#visual-design-and-accessibility)
+Dark mode is available from the sidebar on every page, including the icon-only layout. The browser applies the saved page background and color scheme before the app assets load. The selected mode applies to charts, dialogs, messages, and native controls. [Dark mode specification](spec.md#visual-design-and-accessibility)
 
 ## Developer setup
 
@@ -57,6 +57,7 @@ The first start creates and seeds `.data/accountable.sqlite3`. Later starts pres
 - The documentation workflow change passed `npm test` with 29 Vitest tests, 51 pytest tests, and 6 Playwright tests in single-process Chromium.
 - The dark mode change passed `npm run check` with 42 Vitest tests, 51 pytest tests, and 8 Playwright tests in single-process Chromium. This includes the test that verifies both theme choices after reload. Rendered dark mode text measured at least 4.62:1 in the contrast review. The light Dashboard and Pipeline matched their baselines pixel for pixel outside the toggle at a 1600 × 1000 viewport. Playwright recaptured both pages in each mode with sample data at the same viewport. [Dark mode screenshots](changes/dark-mode/)
 - The dark mode review fixes passed `npm run check` with 42 Vitest tests, 51 pytest tests, and 10 Playwright tests in single-process Chromium. Playwright covers the toggle at 700 × 320 CSS pixels, both toggle states in forced-colors mode, and a saved dark reload with the app module blocked. The production build passed and applied the saved colors with its JavaScript and stylesheet requests blocked.
+- The dark mode harness review confirmed that the three regression checks failed before the fixes and passed afterward. The Deploy checklist now calls for identifying missed conditions and verifying regression tests against the defect. [Harness follow-up](changes/dark-mode/plan.md#harness-follow-up)
 - Regression tests cover request hosts, overlapping pipeline actions, daylight-saving transitions, and oversized record IDs. A previous test run verified that the development database checksum matched before and after the run, and the production frontend built successfully in a temporary directory.
 - A startup check ran `npm run dev` with a fresh database and verified that Vite served the frontend and proxied seeded data for all five sections.
 - A Playwright visual review aligned the live dashboard and pipeline with the Stage View mockup. The pipeline uses a header-level Add deal action, compact totals and cards, and aligned column actions. The dashboard uses linked stage tiles, current-month chart highlights, and chronological activity columns. Captures at 1600, 1280, and 390 pixels confirmed that narrow layouts scroll within the board and keep the Lost column reachable by keyboard.

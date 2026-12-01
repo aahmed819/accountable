@@ -30,7 +30,7 @@
 ## Risks
 
 - **Light mode drifts during token extraction.** Preserve existing light token values and use the baseline captures to spot changes beyond the toggle. Separate tokens for different roles when those roles share a light value but need different dark values.
-- **The wrong theme appears during startup or after a reload.** Restore the saved mode before React renders and check reloads in a real browser. Guard storage reads and writes so a browser privacy setting cannot prevent the app from loading or switching modes.
+- **The wrong theme appears during startup or after a reload.** Block the app module and verify the initial background and browser color scheme in Playwright. Guard storage reads and writes so a browser privacy setting cannot prevent the app from loading or switching modes.
 - **Secondary text or controls become hard to read.** Check actual foreground and background pairs, including chart labels, muted text, badges, validation messages, focus states, and text on tinted or translucent surfaces. Native dialogs and charts need browser verification because their rendered colors are outside Vitest’s scope.
 
 ## Proof
@@ -39,3 +39,7 @@
 - **End-to-end tests (Playwright).** In `e2e/dark-mode.spec.ts`, start with a fresh browser context that prefers dark at the device level and confirm the app starts in light mode. Use the keyboard to turn on dark mode, verify the visible palette and pressed state, visit all five sections and a record detail page, and reload to verify dark mode persists. Switch back to light mode and reload again. In a separate test, check that a chart label and tooltip, an open dialog, and a validation message use the dark palette.
 - **Contrast and screenshots.** Check rendered dark mode text against WCAG 2.2 AA, including the 4.5:1 minimum for normal text and 3:1 for large text. Compare the final light captures with the baseline and save all four captures in this folder.
 - **Repository checks.** `npm run check` passes, including the frontend and backend unit suites and the Playwright suite.
+
+## Harness follow-up
+
+The original checks passed even though the toggle could sit below the viewport or disappear in forced colors, and a saved dark reload could flash white. The review tests reproduced all three failures before the fixes and passed afterward. The earlier pipeline review found the same kind of coverage gap when dropping a deal on a card worked but dropping it in open column space failed. Both changes now exercise the missed conditions in Playwright through `npm run check`. [Review findings](../../STATUS.md#review-findings)
