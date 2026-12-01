@@ -24,6 +24,14 @@ Open `http://127.0.0.1:5173`. Vite forwards API requests to FastAPI at `127.0.0.
 
 The first start creates and seeds `.data/accountable.sqlite3`. Later starts preserve the saved records, including an intentionally empty database. To replace all development records with samples, run `npm run seed` and type `RESET` when prompted.
 
+## Project subagents
+
+Start a fresh Codex session in the repository root to use the two project agents. Both run on GPT-6.2 Sol.
+
+- Ask `reviewer` to review the current branch against its target. It inspects the diff with read-only commands and reports Important findings and up to five Nits under the [review policy](REVIEW.md).
+- With `npm run dev` running, ask `ui-check` to inspect the app or name specific pages. It uses Playwright MCP to compare screenshots with the brand skill and product spec, reports issues in its response, and saves the images in the Git-ignored `.playwright-mcp/` directory.
+- The project config approves all Playwright MCP tools through the server-wide default.
+
 ## Git and Codex hooks
 
 - After `npm ci`, run `npm exec --offline -- lefthook install` if the Git hook was not installed automatically. Pre-commit formats and restages changed frontend and backend files, then runs lint, type checks, and Gitleaks. The test suites run through the check commands.

@@ -1,6 +1,11 @@
 # Select the project's permission profile
 default_permissions = "accountable"
 
+[mcp_servers.playwright]
+command = "npx"
+args = ["--yes", "@playwright/mcp@0.0.86", "--headless", "--isolated", "--output-dir", ".playwright-mcp"]
+default_tools_approval_mode = "approve"
+
 # Enable the network proxy so domain restrictions are enforced
 [features]
 network_proxy = true
