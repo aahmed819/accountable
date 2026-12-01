@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
 import { Dashboard } from './dashboard/Dashboard'
 import { Pipeline } from './pipeline/Pipeline'
@@ -15,6 +16,20 @@ const navigation = [
 ] as const
 
 function Sidebar() {
+  const [darkMode, setDarkMode] = useState(() => document.documentElement.dataset.theme === 'dark')
+
+  function toggleTheme() {
+    const nextDarkMode = !darkMode
+    const theme = nextDarkMode ? 'dark' : 'light'
+    document.documentElement.dataset.theme = theme
+    setDarkMode(nextDarkMode)
+    try {
+      window.localStorage.setItem('accountable-theme', theme)
+    } catch {
+      // Keep the current session usable when storage is blocked.
+    }
+  }
+
   return (
     <aside className="sidebar">
       <Link to="/" className="brand" aria-label="Accountable home">
@@ -33,9 +48,21 @@ function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <div className="sidebar-footer">
-        <i aria-hidden="true" />
-        Local workspace
+      <div className="sidebar-tools">
+        <button
+          type="button"
+          className="nav-item theme-toggle"
+          aria-label="Dark mode"
+          aria-pressed={darkMode}
+          onClick={toggleTheme}
+        >
+          <span className="icon theme-icon" aria-hidden="true" />
+          <span>Dark mode</span>
+        </button>
+        <div className="sidebar-footer">
+          <i aria-hidden="true" />
+          Local workspace
+        </div>
       </div>
     </aside>
   )

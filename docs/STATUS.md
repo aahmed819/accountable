@@ -8,7 +8,7 @@ Contributor instructions link to the coding standards, and the review policy che
 
 The Deploy workflow includes a [harness improvement step](IMPROVE.md) after review fixes and before the merge.
 
-The [product specification](spec.md#visual-design-and-accessibility) now describes dark mode as intended for release, including the saved browser preference and darker Cerulean and Raspberry fills that meet WCAG 2.2 Level AA contrast for white text. The [implementation plan](changes/dark-mode/plan.md) defines the work and verification. Implementation is pending.
+Dark mode is available from the sidebar on every page, including the icon-only layout. The browser restores the saved preference before React renders, and the selected mode applies to charts, dialogs, messages, and native controls. [Dark mode specification](spec.md#visual-design-and-accessibility)
 
 ## Developer setup
 
@@ -54,6 +54,7 @@ The first start creates and seeds `.data/accountable.sqlite3`. Later starts pres
 - To use Playwright's Chromium, install it with `npx playwright install --only-shell chromium` and set `ACCOUNTABLE_TEST_BROWSER=chromium` when running `npm test`. In the restricted macOS environment, use `ACCOUNTABLE_TEST_BROWSER=chromium-single-process` to start a fresh single-process Chromium for each test. Set `UV_CACHE_DIR` and `ACCOUNTABLE_TEST_RESULTS_DIR` to writable directories if the default paths are blocked.
 - The repository checks passed with 39 Vitest tests, 51 pytest tests, and 6 Playwright tests in single-process Chromium. Frontend coverage reached 90.95% of statements, 88.12% of branches, 86.95% of functions, and 92.09% of lines. Backend coverage reached 95.94%. Both complexity checks accepted 15 and rejected 16. A Gitleaks trial accepted an ignored `.env` and rejected a synthetic token in unignored and staged files.
 - The documentation workflow change passed `npm test` with 29 Vitest tests, 51 pytest tests, and 6 Playwright tests in single-process Chromium.
+- The dark mode change passed `npm run check` with 42 Vitest tests, 51 pytest tests, and 8 Playwright tests in single-process Chromium. Rendered dark mode text measured at least 4.62:1 in the contrast review. The light Dashboard and Pipeline matched their baselines pixel for pixel outside the toggle at a 1600 × 1000 viewport. [Dark mode screenshots](changes/dark-mode/)
 - Regression tests cover request hosts, overlapping pipeline actions, daylight-saving transitions, and oversized record IDs. A previous test run verified that the development database checksum matched before and after the run, and the production frontend built successfully in a temporary directory.
 - A startup check ran `npm run dev` with a fresh database and verified that Vite served the frontend and proxied seeded data for all five sections.
 - A Playwright visual review aligned the live dashboard and pipeline with the Stage View mockup. The pipeline uses a header-level Add deal action, compact totals and cards, and aligned column actions. The dashboard uses linked stage tiles, current-month chart highlights, and chronological activity columns. Captures at 1600, 1280, and 390 pixels confirmed that narrow layouts scroll within the board and keep the Lost column reachable by keyboard.

@@ -3,8 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
     <title>Accountable</title>
+    <script>
+      let theme = 'light'
+      try {
+        if (window.localStorage.getItem('accountable-theme') === 'dark') theme = 'dark'
+      } catch {
+        // Some browser privacy settings block access to storage.
+      }
+      document.documentElement.dataset.theme = theme
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -19,6 +19,11 @@ import type { FunnelStep, Month } from './types'
 const monthShort = (value: string) => formatCalendarDate(value, { month: 'short' })
 const monthLong = (value: string) => formatCalendarDate(value, { month: 'long', year: 'numeric' })
 const axisTick = { fill: 'var(--muted)' }
+const tooltipStyle = {
+  backgroundColor: 'var(--surface)',
+  borderColor: 'var(--chart-tooltip-border)',
+}
+const tooltipCursor = { fill: 'var(--chart-cursor)', stroke: 'var(--chart-cursor)' }
 const shortUsd = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 
 function ChartValues({ months, type }: { months: Month[]; type: 'revenue' | 'wins' }) {
@@ -65,7 +70,7 @@ function RevenueChart({ months }: { months: Month[] }) {
             margin={{ left: 0, right: 15, top: 20, bottom: 0 }}
             accessibilityLayer={false}
           >
-            <CartesianGrid stroke="#dfe8e9" strokeDasharray="4 4" vertical={false} />
+            <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="4 4" vertical={false} />
             <XAxis
               dataKey="month"
               tickFormatter={monthShort}
@@ -83,24 +88,28 @@ function RevenueChart({ months }: { months: Month[] }) {
               tickFormatter={(value) => `USD ${shortUsd.format(Number(value) / 100).toLowerCase()}`}
             />
             <Tooltip
+              contentStyle={tooltipStyle}
+              itemStyle={{ color: 'var(--chart-line)' }}
+              cursor={tooltipCursor}
               labelFormatter={(label) => monthLong(String(label))}
               formatter={(_, _name, point) => [money(point.payload.revenue_cents), 'Revenue won']}
             />
             <Area
               type="linear"
               dataKey="plotRevenue"
-              stroke="#087e67"
+              stroke="var(--chart-line)"
               strokeWidth={2.5}
-              fill="#dff8ee"
+              fill="var(--chart-area)"
               fillOpacity={1}
+              activeDot={{ stroke: 'var(--surface)' }}
               dot={({ cx, cy, index }) => (
                 <Dot
                   key={index}
                   cx={cx}
                   cy={cy}
                   r={index === months.length - 1 ? 5 : 3.5}
-                  fill={index === months.length - 1 ? 'var(--green)' : 'var(--white)'}
-                  stroke="#087e67"
+                  fill={index === months.length - 1 ? 'var(--green)' : 'var(--surface)'}
+                  stroke="var(--chart-line)"
                   strokeWidth={2.5}
                 />
               )}
@@ -137,7 +146,7 @@ function WinsChart({ months }: { months: Month[] }) {
               tickFormatter={monthShort}
               tick={axisTick}
               tickLine={false}
-              axisLine={{ stroke: '#a4b9ba' }}
+              axisLine={{ stroke: 'var(--chart-axis)' }}
             />
             <YAxis
               hide
@@ -145,6 +154,9 @@ function WinsChart({ months }: { months: Month[] }) {
               allowDecimals={false}
             />
             <Tooltip
+              contentStyle={tooltipStyle}
+              itemStyle={{ color: 'var(--chart-wins-tooltip-ink)' }}
+              cursor={tooltipCursor}
               labelFormatter={(label) => monthLong(String(label))}
               formatter={(value) => [value, 'Deals won']}
             />
@@ -167,7 +179,7 @@ function WinsChart({ months }: { months: Month[] }) {
                   }
                 />
               ))}
-              <LabelList dataKey="count" position="top" fill="#073b4c" />
+              <LabelList dataKey="count" position="top" fill="var(--ink)" />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
