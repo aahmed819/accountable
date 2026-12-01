@@ -8,7 +8,7 @@ Contributor instructions link to the coding standards, and the review policy che
 
 The Deploy workflow includes a [harness improvement step](IMPROVE.md) after review fixes and before the merge.
 
-The [product specification](spec.md#visual-design-and-accessibility) now describes dark mode as intended for release, including the saved browser preference and darker Cerulean and Raspberry fills that meet WCAG 2.2 Level AA contrast for white text. Implementation is pending.
+The [product specification](spec.md#visual-design-and-accessibility) now describes dark mode as intended for release, including the saved browser preference and darker Cerulean and Raspberry fills that meet WCAG 2.2 Level AA contrast for white text. The [implementation plan](changes/dark-mode/plan.md) defines the work and verification. Implementation is pending.
 
 ## Developer setup
 

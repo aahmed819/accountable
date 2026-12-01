@@ -1,0 +1,34 @@
+# Dark mode implementation plan
+
+## Files that change
+
+| File | Change |
+| --- | --- |
+| `frontend/index.html` | Restore the saved mode on the document root before the app renders and replace the fixed light color scheme. |
+| `frontend/src/App.tsx` | Put the theme toggle in the shared sidebar and keep the document theme, accessible state, and browser preference in sync. |
+| `frontend/src/styles.css` | Define both palettes with shared color tokens. Style the toggle for the existing full and icon-only sidebar layouts. |
+| `frontend/src/dashboard/SalesCharts.tsx` | Use the shared tokens for chart colors, including the axes, plot marks, and data labels. |
+| `frontend/src/startup.test.tsx` | Add Vitest coverage for the toggle and in-session behavior. |
+| `e2e/dark-mode.spec.ts` | Add browser tests using the existing Playwright fixture and seeded database. |
+| `docs/changes/dark-mode/` | Save `dashboard-light.png`, `dashboard-dark.png`, `pipeline-light.png`, and `pipeline-dark.png`. |
+| `docs/STATUS.md` | Record implementation and verification when complete. |
+
+## Order of work
+
+1. **Phase 1 — Capture the light baseline and centralize colors.** Capture the seeded Dashboard and Pipeline in light mode at a fixed desktop viewport. Move existing CSS and chart colors into tokens by role, distinguishing surface colors from brand accents and their foregrounds. Keep the current light values and compare the result with the baseline.
+2. **Phase 2 — Add the theme preference and toggle.** Read the saved `light` or `dark` choice from `localStorage` during HTML startup and set the root theme before React renders. Start in light mode when the value is missing, invalid, or unreadable. Add a native button with the accessible name “Dark mode” and `aria-pressed` to the shared sidebar. Apply and save the choice on activation, and keep the toggle usable for the current session if writing fails. Use the selected theme for the browser’s native controls. Use built-in browser APIs and the existing React and CSS setup.
+3. **Phase 3 — Apply and review the dark palette.** Define the dark values from the [product specification](../../spec.md#visual-design-and-accessibility). Use the darker Cerulean and Raspberry fills behind white text. Review both modes across all five sections, including record detail pages, chart tooltips and labels, dialogs and their backdrops, native form controls, loading and error messages, and pipeline hover and drag states. Verify keyboard focus and toggle access in both sidebar layouts.
+4. **Phase 4 — Finish verification and save evidence.** Add the tests in Proof, check the rendered contrast, and compare light mode with the baseline. Capture the four final screenshots at the same desktop viewport using sample data. Run `npm run check` from the repository root and record the result in `docs/STATUS.md`.
+
+## Risks
+
+- **Light mode drifts during token extraction.** Preserve existing light token values and use the baseline captures to spot changes beyond the toggle. Separate tokens for different roles when those roles share a light value but need different dark values.
+- **The wrong theme appears during startup or after a reload.** Restore the saved mode before React renders and check reloads in a real browser. Guard storage reads and writes so a browser privacy setting cannot prevent the app from loading or switching modes.
+- **Secondary text or controls become hard to read.** Check actual foreground and background pairs, including chart labels, muted text, badges, validation messages, focus states, and text on tinted or translucent surfaces. Native dialogs and charts need browser verification because their rendered colors are outside Vitest’s scope.
+
+## Proof
+
+- **Unit tests (Vitest).** In `frontend/src/startup.test.tsx`, verify that the toggle starts unpressed on a fresh app render, reflects an initialized dark theme, and updates the active theme and saved preference when used in both directions. Simulate a failed storage write and verify that the toggle still changes the theme for the session.
+- **End-to-end tests (Playwright).** In `e2e/dark-mode.spec.ts`, start with a fresh browser context that prefers dark at the device level and confirm the app starts in light mode. Use the keyboard to turn on dark mode, verify the visible palette and pressed state, visit all five sections and a record detail page, and reload to verify dark mode persists. Switch back to light mode and reload again. In a separate test, check that a chart label and tooltip, an open dialog, and a validation message use the dark palette.
+- **Contrast and screenshots.** Check rendered dark mode text against WCAG 2.2 AA, including the 4.5:1 minimum for normal text and 3:1 for large text. Compare the final light captures with the baseline and save all four captures in this folder.
+- **Repository checks.** `npm run check` passes, including the frontend and backend unit suites and the Playwright suite.
