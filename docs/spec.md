@@ -6,7 +6,7 @@ Small businesses that cannot afford a CRM often track customers and sales in Exc
 
 Accountable is a local sales CRM for one salesperson at a small business. The salesperson enters the records they want to carry over by hand and starts each sales review on the dashboard. From there they can see the pipeline and upcoming work, open the relevant record for context, and log the outcome. Changes survive browser refreshes and app restarts.
 
-The app runs in a browser in light mode, with a desktop and laptop layout that adapts to narrower windows. It uses US dollars and a fixed six-stage pipeline. The five sections are Dashboard, Organizations, Contacts, Deals, and Pipeline.
+The app runs in a browser with light and dark modes and a desktop and laptop layout that adapts to narrower windows. It uses US dollars and a fixed six-stage pipeline. The five sections are Dashboard, Organizations, Contacts, Deals, and Pipeline.
 
 ## Navigation and record controls
 
@@ -109,7 +109,11 @@ API errors include field or relationship details where applicable, and missing r
 
 ## Visual design and accessibility
 
-The light theme uses a pale blue-gray page, white rounded panels, and Midnight text. Stage colors and alert colors are paired with text. Instrument Sans, JetBrains Mono, and Material Symbols are served locally.
+A keyboard-accessible toggle on every page switches between light and dark mode across all five sections. Light mode is the default. The app saves the selected mode per browser profile and restores it after a reload. The app’s appearance is independent of the device’s appearance setting. Charts, dialogs, and messages use the selected mode.
+
+Light mode uses a pale blue-gray page (`#F0F4F5`), white panels and cards, and Midnight (`#073B4C`) text. Dark mode uses a deep blue page (`#04232E`), black panels and cards, and Sea Mist (`#CDD8DB`) text. Panels and cards are rounded. Both modes draw their colors from one shared set of theme tokens. Dark mode text meets WCAG 2.2 Level AA contrast requirements. Stage and alert colors are paired with text. Instrument Sans, JetBrains Mono, and Material Symbols are served locally.
+
+Dark mode uses darker Cerulean (`#0F7EA2`) and Raspberry (`#D03E61`) fills behind white text. The original brand shades are available for chart marks and other accents.
 
 At narrow widths, the sidebar shows icons with accessible names and the dashboard panels stack. Wide tables and the board scroll within their own regions. The interface includes a skip link, visible keyboard focus, labeled inputs and actions, a keyboard-accessible board move dialog, and text values for the sales charts.
 
